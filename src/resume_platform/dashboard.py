@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
-from base64 import b64encode
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import BRAND_LOGO, REFERENCE_DASHBOARD
+from .config import REFERENCE_DASHBOARD
 from .export import atomic_write, export_contents
 
 
@@ -40,9 +39,7 @@ def render(candidates: list[dict], issues: list[dict], meta: dict) -> str:
     template = REFERENCE_DASHBOARD.read_text(encoding="utf-8")
     if "__PAYLOAD__" not in template:
         raise ValueError("Dashboard template is missing its payload marker.")
-    # Embed the logo so iframe views and downloaded HTML need no external assets.
-    logo = "data:image/png;base64," + b64encode(BRAND_LOGO.read_bytes()).decode("ascii")
-    return template.replace("__BRAND_LOGO__", logo, 1).replace("__PAYLOAD__", data, 1)
+    return template.replace("__PAYLOAD__", data, 1)
 
 
 def build(path: Path, candidates: list[dict], issues: list[dict], meta: dict,
