@@ -22,14 +22,14 @@ Requires **Python 3.10+**. Choose one method.
 **uv — all platforms:**
 
 ```sh
-uv run --locked --extra openai --extra anthropic python -m streamlit run app.py
+uv run --locked python -m streamlit run app.py
 ```
 
 **pip — Windows PowerShell:**
 
 ```powershell
 py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[openai,anthropic]"
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 Then run the Streamlit command above.
@@ -38,12 +38,41 @@ Then run the Streamlit command above.
 
 ```sh
 python3 -m venv .venv
-./.venv/bin/python -m pip install -e ".[openai,anthropic]"
+./.venv/bin/python -m pip install -r requirements.txt
 ./.venv/bin/python -m streamlit run app.py
 ```
 
-The examples install OpenAI-compatible and Anthropic integrations. Other provider
-extras are listed in [pyproject.toml](pyproject.toml).
+The default installation includes all dashboard providers: OpenRouter, OpenAI,
+Anthropic, and Google Gemini. Additional CLI provider extras are listed in
+[pyproject.toml](pyproject.toml).
+
+### Deploy or update on Streamlit Community Cloud
+
+The local `.venv` is excluded from Git and is not uploaded or deployed. The host
+creates its own Python environment from the dependency files in this repository.
+Streamlit Community Cloud prioritizes [uv.lock](uv.lock) over
+[requirements.txt](requirements.txt), so adding an optional extra only to the
+requirements file will not fix a deployment that uses the lockfile.
+
+Runtime dependencies, including the dashboard provider integrations, are declared
+in [pyproject.toml](pyproject.toml). After changing them, run `uv lock` and commit
+both the project file and lockfile. Hosts that install `requirements.txt` use the
+same runtime dependencies through `-e .`.
+
+Push these changes to the deployed branch and let Community Cloud rebuild the app.
+If it still uses the old environment, reboot the app from **Manage app**. Set the
+provider, exact model ID, and API key in **Instructions**, or configure persistent
+defaults in the host's secrets settings, for example:
+
+```toml
+LLM_PROVIDER = "openrouter"
+LLM_MODEL = "vendor/model-id"
+OPENROUTER_API_KEY = "your-openrouter-api-key"
+```
+
+Use a model ID available in your OpenRouter account. The local `.env` and
+`.streamlit/secrets.toml` are also excluded from Git; configure hosted credentials
+separately.
 
 ## Use the workspace
 
@@ -72,12 +101,12 @@ apply to the current session. For persistent defaults or CLI use, copy
 [.env.example](.env.example) to `.env`, set `LLM_PROVIDER`, `LLM_MODEL`, and the provider
 credential, then restart the app. Keep credentials out of shared files.
 
-| Provider | Credential | Install extra |
+| Provider | Credential | Included integration |
 | --- | --- | --- |
-| OpenRouter | `OPENROUTER_API_KEY` | `openai` |
-| Anthropic | `ANTHROPIC_API_KEY` | `anthropic` |
-| OpenAI | `OPENAI_API_KEY` | `openai` |
-| Gemini | `GOOGLE_API_KEY` | `google` |
+| OpenRouter | `OPENROUTER_API_KEY` | `langchain-openai` |
+| Anthropic | `ANTHROPIC_API_KEY` | `langchain-anthropic` |
+| OpenAI | `OPENAI_API_KEY` | `langchain-openai` |
+| Gemini | `GOOGLE_API_KEY` | `langchain-google-genai` |
 
 A session key takes precedence over the provider's configured key, then `LLM_API_KEY`.
 Process environment settings take precedence over `.env`. Optional settings include

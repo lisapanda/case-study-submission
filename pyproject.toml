@@ -16,9 +16,13 @@ dependencies = [
     "python-dotenv",
     "ipykernel",
     "langchain>=1,<2",
+    "langchain-openai>=1,<2",
+    "langchain-anthropic>=1,<2",
+    "langchain-google-genai>=4,<5",
 ]
 
 [project.optional-dependencies]
+# Keep these dashboard provider extras as aliases for existing install commands.
 anthropic = ["langchain-anthropic>=1,<2"]
 openai = ["langchain-openai>=1,<2"]
 azure = ["langchain-openai>=1,<2"]
