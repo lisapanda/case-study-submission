@@ -15,6 +15,7 @@ LLM_CACHE_DIR = EXTRACTED_DIR / "llm"
 EVALUATION_DIR = PROCESSED_DIR / "eval"
 GOLD_DIR = DATA_DIR / "gold"
 REFERENCE_DASHBOARD = Path(__file__).resolve().parent / "ui" / "dashboard.html"
+BRAND_LOGO = REFERENCE_DASHBOARD.with_name("mlp logo.png")
 
 # Model factories in resume_platform.models load the project .env lazily.
 # Process environment settings take precedence; never log API keys.

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from resume_platform.config import GOLD_DIR, LLM_CACHE_DIR, PROCESSED_DIR, RAW_DIR
+from resume_platform.config import BRAND_LOGO, GOLD_DIR, LLM_CACHE_DIR, PROCESSED_DIR, RAW_DIR
 from resume_platform.dashboard import load_workspace, render
 from resume_platform.evaluate import run as evaluate_workspace
 from resume_platform.extract import MAX_FILE_BYTES, SUPPORTED_SUFFIXES, discover
@@ -344,7 +344,8 @@ def main() -> None:
     except (OSError, ValueError, KeyError) as exc:
         st.error(f"Could not load the candidate workspace: {exc}")
         st.stop()
-    title, action = st.columns([7, 2])
+    logo, title, action = st.columns([0.6, 6.4, 2], vertical_alignment="center")
+    logo.image(str(BRAND_LOGO), width=56)
     title.markdown("**BD Talent workspace**")
     title.caption("Candidate search, resume evidence, and data quality in one place.")
     action.download_button("Download dashboard", html, file_name="candidate_dashboard.html", mime="text/html")

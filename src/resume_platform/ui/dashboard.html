@@ -61,7 +61,9 @@ mark { background: var(--mark-bg); color: inherit; border-radius: 2px; padding: 
 /* ---------- top bar ---------- */
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 10px 20px;
   background: var(--surface-1); border-bottom: 1px solid var(--border); }
-.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.brand-copy { display: flex; flex-direction: column; min-width: 0; }
 .brand strong { font-size: 15px; white-space: nowrap; }
 .brand span { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
 .tabs { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
@@ -267,7 +269,10 @@ ul.plain li { margin: 3px 0; }
 <body>
 <a class="sr-only" href="#main">Skip to content</a>
 <header class="topbar">
-  <div class="brand"><strong>BD Talent · Candidate Search</strong><span id="brand-sub"></span></div>
+  <div class="brand">
+    <img class="brand-logo" src="__BRAND_LOGO__" alt="MLP logo" width="44" height="44">
+    <div class="brand-copy"><strong>BD Talent · Candidate Search</strong><span id="brand-sub"></span></div>
+  </div>
   <nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
   <div class="actions">
     <button class="btn" id="contacts-toggle" aria-pressed="false" title="Contact details are masked by default">Show contacts</button>

@@ -36,4 +36,4 @@ ollama = ["langchain-ollama>=1,<2"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-resume_platform = ["ui/*.html", "prompts/*.txt"]
+resume_platform = ["ui/*.html", "ui/*.png", "prompts/*.txt"]
