@@ -160,6 +160,8 @@ Add background jobs, shared document storage, a database and search index, authe
 ### Better candidate retrieval
 
 Evaluate semantic search alongside the existing recruiter filters, with evidence explaining each match and a clear distinction between stated and inferred information.
+
+- Compare keyword/BM25 search, dense vector retrieval, and hybrid search combining keyword and semantic matches. Evaluate reranking methods and retrieval quality using recruiter-labelled queries and relevance judgements.
 """)
 
 
