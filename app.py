@@ -145,6 +145,12 @@ def _features_to_come() -> None:
     st.subheader("Planned improvements")
     st.caption("Planned improvements; these are not enabled dashboard features.")
     st.markdown("""
+### Better candidate retrieval
+
+Evaluate semantic search alongside the existing recruiter filters, with evidence explaining each match and a clear distinction between stated and inferred information.
+
+Compare keyword/BM25 search, dense vector retrieval, and hybrid search combining keyword and semantic matches. Introduce retrieval-augmented generation (RAG) and an agentic retrieval component to refine recruiter queries, choose and combine search methods, and ground candidate recommendations in resume evidence. Evaluate reranking methods and retrieval quality using recruiter-labelled queries and relevance judgements.
+
 ### Evaluation with human-generated ground truth
 
 Build a representative set of original resumes labelled independently by people, including scanned PDFs and complex Word layouts. Review disagreements, record source versions, and measure field-level precision, recall, and experience accuracy before bringing extraction evaluation into the dashboard. The existing evaluator remains available in code and through the command line; automated checks alone do not establish extraction accuracy.
@@ -156,12 +162,6 @@ Once deployed, monitor parsing success and failures, retries, latency, token usa
 ### Scale and access
 
 Add background jobs, shared document storage, a database and search index, authentication, access controls, and retention/deletion policies for a production deployment.
-
-### Better candidate retrieval
-
-Evaluate semantic search alongside the existing recruiter filters, with evidence explaining each match and a clear distinction between stated and inferred information.
-
-Compare keyword/BM25 search, dense vector retrieval, and hybrid search combining keyword and semantic matches. Introduce retrieval-augmented generation (RAG) and an agentic retrieval component to refine recruiter queries, choose and combine search methods, and ground candidate recommendations in resume evidence. Evaluate reranking methods and retrieval quality using recruiter-labelled queries and relevance judgements.
 """)
 
 
