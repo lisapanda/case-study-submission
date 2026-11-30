@@ -234,19 +234,6 @@
     "id": "DQ-018"
   },
   {
-    "candidate_id": "1a64385724",
-    "candidate": "Aisha Mercer, CFA",
-    "file": "Aisha_Mercer_CFA_test.docx",
-    "category": "Provenance & freshness",
-    "severity": "low",
-    "title": "Resume is 155 months old",
-    "detail": "Dated 2013-12 (Word metadata (last modified)). 'Present' is counted to that date, not today.",
-    "evidence": "",
-    "detected_by": "Automated check",
-    "handling": "Experience is computed to the resume date. Ask for an updated resume before outreach.",
-    "id": "DQ-019"
-  },
-  {
     "candidate_id": "e89dc25ec7",
     "candidate": "Chen Li",
     "file": "Chen Li (Alex).docx",

@@ -1,20 +1,19 @@
 {
   "meta": {
-    "generated_at": "2026-11-29T00:14:52+00:00",
+    "generated_at": "2026-11-30T03:53:36+00:00",
     "today": "2026-11-28",
     "schema_version": "1.1",
     "mode": "api",
     "model": "gemini-4-argon",
     "provider": "openrouter",
-    "files_seen": 11,
-    "files_parsed": 11,
-    "files_updated": 1,
+    "files_seen": 10,
+    "files_parsed": 10,
+    "files_updated": 0,
     "files_unchanged": 10,
     "failures": {},
     "parsed_by": [
       "Claude Code session (Claude Opus 5.5) reading the rendered PDF pages, same schema and rules as the pipeline prompt",
-      "Claude Code session (Claude Opus 5.5), same schema and rules as the pipeline prompt",
-      "pipeline: openrouter:google/gemini-4-argon"
+      "Claude Code session (Claude Opus 5.5), same schema and rules as the pipeline prompt"
     ],
     "runtime_s": 14.24,
     "dataset": {
@@ -77,7 +76,6 @@
         {
           "shape": "Mon 9999 – Mon 9999",
           "examples": [
-            "Aug 2018 – Dec 2021",
             "January 2019 – September 2019",
             "April 2017 – December 2018",
             "June 2013 – March 2015",
@@ -125,7 +123,6 @@
         {
           "shape": "Mon 9999 – Present",
           "examples": [
-            "Jan 2022 – Present",
             "October 2019 – Present",
             "Mar 2023 – Present"
           ]
@@ -268,27 +265,6 @@
       "hidden_text_runs": 0
     },
     "documents": [
-      {
-        "file": "Aisha_Mercer_CFA_test.docx",
-        "format": "docx",
-        "bytes": 38018,
-        "as_of": "2013-12-23",
-        "as_of_source": "Word metadata (last modified)",
-        "error": null,
-        "diagnostics": {
-          "blocks": 21,
-          "tables": 0,
-          "table_rows_with_text": 0,
-          "textboxes": 0,
-          "header_footer_text": [],
-          "images": 0,
-          "hidden_text_runs": 0,
-          "white_text_runs": 0,
-          "tiny_font_runs": 0,
-          "naive_extraction_artefacts": [],
-          "extract_ms": 47.3
-        }
-      },
       {
         "file": "Chen Li (Alex).docx",
         "format": "docx",
@@ -502,261 +478,6 @@
     "imported_from": "Supplied dashboard.html reference; original parsing provenance preserved"
   },
   "candidates": [
-    {
-      "id": "1a64385724",
-      "name": "Aisha Mercer",
-      "display_name": "Aisha Mercer, CFA",
-      "preferred_name": null,
-      "summary": "Senior Healthcare Equity Analyst with a CFA charter and an MS in Health Economics. Experienced in fundamental coverage of US medical technology and diagnostics companies across asset management and research firms.",
-      "email": "aisha.mercer@example.com",
-      "email_status": "valid",
-      "phone": "(617) 555-0103",
-      "phone_check": {
-        "status": "valid",
-        "e164": "+16175550103",
-        "country": "US"
-      },
-      "linkedin": null,
-      "base_locations": [
-        {
-          "city": "Boston",
-          "country": "United States",
-          "basis": "stated"
-        }
-      ],
-      "base_city": "Boston",
-      "base_countries": [
-        "United States"
-      ],
-      "base_regions": [
-        "US"
-      ],
-      "location_inferred": false,
-      "coverage_regions": [
-        "US"
-      ],
-      "covers_outside_base": false,
-      "current_employer": "Quarry Bell Asset Management",
-      "current_title": "Senior Equity Analyst, Healthcare",
-      "latest_employer": "Quarry Bell Asset Management",
-      "latest_title": "Senior Equity Analyst, Healthcare",
-      "current_status": "current",
-      "months_since_last_role": 0,
-      "current_side": "Buy-side",
-      "primary_approach": "fundamental",
-      "primary_approach_label": "Fundamental",
-      "ever_systematic": false,
-      "sectors": [
-        "Healthcare"
-      ],
-      "primary_sectors": [
-        "Healthcare"
-      ],
-      "asset_classes": [
-        "Public Equities"
-      ],
-      "functions": [
-        "Buy-side investing",
-        "Sell-side research"
-      ],
-      "total_years": 3.4,
-      "investment_years": 3.4,
-      "buy_side_years": 0.0,
-      "sell_side_years": 3.4,
-      "stated_years": null,
-      "seniority": "Mid (3-6 yrs)",
-      "gaps": [],
-      "cfa_status": "charterholder",
-      "cfa_label": "CFA charterholder",
-      "certifications": [
-        {
-          "name": "CFA",
-          "status": "Charterholder",
-          "year": 2022
-        }
-      ],
-      "highest_degree": "Master's",
-      "highest_degree_detail": "MS, Boston University",
-      "degree_types": [
-        "Bachelor's",
-        "Master's"
-      ],
-      "education": [
-        {
-          "institution": "Boston University",
-          "degree": "MS",
-          "degree_level": "master",
-          "field": "Health Economics",
-          "location": null,
-          "start_year": null,
-          "end_year": 2018,
-          "grade": null
-        },
-        {
-          "institution": "University of Vermont",
-          "degree": "BS",
-          "degree_level": "bachelor",
-          "field": "Biology",
-          "location": null,
-          "start_year": null,
-          "end_year": 2016,
-          "grade": null
-        }
-      ],
-      "languages": [],
-      "language_detail": [],
-      "programming_languages": [],
-      "data_tools": [
-        "Bloomberg",
-        "Excel",
-        "Capital IQ"
-      ],
-      "other_skills": [
-        "reimbursement schedule analysis"
-      ],
-      "activities": [],
-      "employers": [
-        "Foxmere Research Partners",
-        "Quarry Bell Asset Management"
-      ],
-      "ex_millennium": false,
-      "agency": null,
-      "sensitive_data_present": [],
-      "experiences": [
-        {
-          "employer": "Quarry Bell Asset Management",
-          "title": "Senior Equity Analyst, Healthcare",
-          "location": "Boston, MA",
-          "country": "United States",
-          "start": "2022-01",
-          "end": "present",
-          "dates_raw": "Jan 2022 – Present",
-          "duration_months": null,
-          "employment_type": "full_time",
-          "role_function": "buy_side_investing",
-          "employer_type": "asset_manager",
-          "investment_approach": "fundamental",
-          "sectors": [
-            "Healthcare"
-          ],
-          "asset_classes": [
-            "Public Equities"
-          ],
-          "coverage_regions": [
-            "US"
-          ],
-          "highlights": [
-            "Owns fundamental coverage of 18 US medical technology and diagnostics companies for a long-only small-cap equity strategy.",
-            "Built a procedure-volume model using hospital disclosures and device reorder rates to distinguish demand recovery from distributor inventory replenishment.",
-            "Presented a downside case on a diagnostics holding following reimbursement changes, leading the investment committee to cut the position."
-          ],
-          "order": 0,
-          "employer_canonical": "Quarry Bell Asset Management",
-          "employer_match": "as written",
-          "is_current": true,
-          "months": null,
-          "dated": false,
-          "year_only": false,
-          "role_function_label": "Buy-side investing",
-          "employer_type_label": "Asset manager",
-          "approximate": false
-        },
-        {
-          "employer": "Foxmere Research Partners",
-          "title": "Healthcare Equity Analyst",
-          "location": "Boston, MA",
-          "country": "United States",
-          "start": "2018-08",
-          "end": "2021-12",
-          "dates_raw": "Aug 2018 – Dec 2021",
-          "duration_months": null,
-          "employment_type": "full_time",
-          "role_function": "sell_side_research",
-          "employer_type": "research_provider",
-          "investment_approach": "fundamental",
-          "sectors": [
-            "Healthcare"
-          ],
-          "asset_classes": [
-            "Public Equities"
-          ],
-          "coverage_regions": [],
-          "highlights": [
-            "Initiated coverage of four diagnostic equipment manufacturers, forecasting recurring reagent sales from installed instruments, tests per unit, and contract pricing.",
-            "Led quarterly calls with procurement managers and reconciled their accounts of equipment utilization with company guidance."
-          ],
-          "order": 1,
-          "employer_canonical": "Foxmere Research Partners",
-          "employer_match": "as written",
-          "is_current": false,
-          "months": 41,
-          "dated": true,
-          "year_only": false,
-          "role_function_label": "Sell-side research",
-          "employer_type_label": "Research provider",
-          "approximate": false
-        }
-      ],
-      "timeline": [
-        {
-          "employer": "Foxmere Research Partners",
-          "title": "Healthcare Equity Analyst",
-          "function": "sell_side_research",
-          "function_label": "Sell-side research",
-          "type": "full_time",
-          "start": "2018-08",
-          "end": "2021-12",
-          "approximate": false,
-          "current": false
-        }
-      ],
-      "source_file": "Aisha_Mercer_CFA_test.docx",
-      "source_format": "docx",
-      "as_of": "2013-12-23",
-      "as_of_source": "Word metadata (last modified)",
-      "resume_age_months": 155,
-      "parsed_by": "pipeline: openrouter:google/gemini-4-argon",
-      "model": "openrouter:google/gemini-4-argon",
-      "search_text": "Aisha Mercer\nSenior Healthcare Analyst, CFA\nMedical devices and diagnostics\nBoston, MA   |   aisha.mercer@example.com   |   (617) 555-0103\nExperience\nSenior Equity Analyst, Healthcare\nQuarry Bell Asset Management  |  Boston, MA  |  Jan 2022 – Present\n•\tOwn fundamental coverage of 18 US medical technology and diagnostics companies for a long-only small-cap equity strategy.\n•\tBuilt a procedure-volume model using hospital disclosures and device reorder rates. Used it to distinguish demand recovery from distributors replenishing inventory.\n•\tPresented a downside case on a diagnostics holding after reimbursement changes reduced revenue per test. The investment committee cut the position before its annual review.\nHealthcare Equity Analyst\nFoxmere Research Partners  |  Boston, MA  |  Aug 2018 – Dec 2021\n•\tInitiated coverage of four diagnostic equipment manufacturers. Forecast recurring reagent sales from installed instruments, tests per unit and contract pricing.\n•\tLed quarterly calls with procurement managers and reconciled their accounts of equipment utilization with company guidance.\nAcademic Background\nBoston University\nMS in Health Economics  |  2018\nUniversity of Vermont\nBS in Biology  |  2016\nCredentials and tools\nCFA charterholder, 2022. Bloomberg, Excel, Capital IQ and reimbursement schedule analysis.",
-      "usage": {
-        "input_tokens": 4180,
-        "output_tokens": 784,
-        "total_tokens": 4964,
-        "input_token_details": {
-          "audio": 0,
-          "cache_read": 0,
-          "cache_creation": 0
-        },
-        "output_token_details": {
-          "audio": 0,
-          "reasoning": 0
-        },
-        "estimated": false
-      },
-      "document": {
-        "format": "docx",
-        "bytes": 38018,
-        "sha256": "1a64385724de09c9b564222015a6bf764a8f1e5b9c7663bc3933a2612c0184cf",
-        "diagnostics": {
-          "blocks": 21,
-          "tables": 0,
-          "table_rows_with_text": 0,
-          "textboxes": 0,
-          "header_footer_text": [],
-          "images": 0,
-          "hidden_text_runs": 0,
-          "white_text_runs": 0,
-          "tiny_font_runs": 0,
-          "naive_extraction_artefacts": [],
-          "extract_ms": 47.3
-        }
-      },
-      "issue_count": 1,
-      "high_issues": 0,
-      "issue_ids": [
-        "DQ-019"
-      ]
-    },
     {
       "id": "e89dc25ec7",
       "name": "Chen Li",
@@ -5038,19 +4759,6 @@
       "detected_by": "Automated check",
       "handling": "Kept separate: only legal suffixes are stripped. A firm registry (e.g. LEI) would settle it at scale.",
       "id": "DQ-018"
-    },
-    {
-      "candidate_id": "1a64385724",
-      "candidate": "Aisha Mercer, CFA",
-      "file": "Aisha_Mercer_CFA_test.docx",
-      "category": "Provenance & freshness",
-      "severity": "low",
-      "title": "Resume is 155 months old",
-      "detail": "Dated 2013-12 (Word metadata (last modified)). 'Present' is counted to that date, not today.",
-      "evidence": "",
-      "detected_by": "Automated check",
-      "handling": "Experience is computed to the resume date. Ask for an updated resume before outreach.",
-      "id": "DQ-019"
     },
     {
       "candidate_id": "e89dc25ec7",

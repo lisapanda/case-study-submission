@@ -49,7 +49,7 @@ class WorkspaceUITests(unittest.TestCase):
             parser.assert_not_called()
             self.assertFalse(self.out.exists())
             self.assertEqual([tab.label for tab in app.tabs],
-                             ["Candidate dashboard", "Instructions", "Resume library", "Features to come"])
+                             ["Candidate dashboard", "Instructions", "Resume library", "Planned improvements"])
             app.button(key="extract_batch").click().run()
             self.assertFalse(app.exception)
             parser.assert_called_once()

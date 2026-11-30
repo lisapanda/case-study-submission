@@ -142,7 +142,7 @@ Defaults come from the current environment and local `.env` settings. Choose Ant
 
 
 def _features_to_come() -> None:
-    st.subheader("Features to come")
+    st.subheader("Planned improvements")
     st.caption("Planned improvements; these are not enabled dashboard features.")
     st.markdown("""
 ### Evaluation with human-generated ground truth
@@ -349,7 +349,7 @@ def main() -> None:
     title.caption("Candidate search, resume evidence, and data quality in one place.")
     action.download_button("Download dashboard", html, file_name="candidate_dashboard.html", mime="text/html")
     dashboard_tab, instructions_tab, library_tab, future_tab = st.tabs(
-        ["Candidate dashboard", "Instructions", "Resume library", "Features to come"])
+        ["Candidate dashboard", "Instructions", "Resume library", "Planned improvements"])
     with dashboard_tab:
         if hasattr(st, "iframe"):
             st.iframe(html, height=1050, alt="Interactive candidate search and data quality dashboard")

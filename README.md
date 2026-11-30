@@ -82,7 +82,7 @@ separately.
    model request; API parsing sends resumes to the configured provider.
 3. **Candidate dashboard:** search and filter profiles, inspect career timelines and
    evidence, review findings, build shortlists, and download results.
-4. **Features to come:** review planned evaluation, monitoring, and deployment work.
+4. **Planned improvements:** review planned evaluation, monitoring, and deployment work.
 
 Saved profiles need no API key. Offline parsing requires original resumes and matching
 cached extractions. Imported profiles remain searchable without caches, but cannot be
