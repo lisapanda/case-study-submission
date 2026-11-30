@@ -161,7 +161,7 @@ Add background jobs, shared document storage, a database and search index, authe
 
 Evaluate semantic search alongside the existing recruiter filters, with evidence explaining each match and a clear distinction between stated and inferred information.
 
-- Compare keyword/BM25 search, dense vector retrieval, and hybrid search combining keyword and semantic matches. Evaluate reranking methods and retrieval quality using recruiter-labelled queries and relevance judgements.
+Compare keyword/BM25 search, dense vector retrieval, and hybrid search combining keyword and semantic matches. Introduce retrieval-augmented generation (RAG) and an agentic retrieval component to refine recruiter queries, choose and combine search methods, and ground candidate recommendations in resume evidence. Evaluate reranking methods and retrieval quality using recruiter-labelled queries and relevance judgements.
 """)
 
 
