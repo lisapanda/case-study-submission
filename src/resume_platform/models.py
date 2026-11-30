@@ -16,6 +16,10 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from resume_platform.config import PROJECT_ROOT
 
 
+DEFAULT_PROVIDER = "openrouter"
+DEFAULT_MODEL = "gemini-4-argon"
+
+
 # Alias -> (LangChain provider, dependency extra, credential variable).
 _PROVIDERS = {
     "anthropic": ("anthropic", "anthropic", "ANTHROPIC_API_KEY"),
@@ -45,7 +49,7 @@ def _resolve_model(
     load_dotenv(PROJECT_ROOT / ".env", override=False)
     configured_model = os.getenv("LLM_MODEL", "").strip()
     strong_model = os.getenv("LLM_STRONG_MODEL", "").strip() if strong else ""
-    model_name = (model or strong_model or configured_model or "claude-haiku-4-5").strip()
+    model_name = (model or strong_model or configured_model or DEFAULT_MODEL).strip()
     prefix, separator, remainder = model_name.partition(":")
     # Only known aliases consume a prefix; other colons remain part of a model ID.
     prefixed_provider = prefix.lower() if separator and prefix.lower() in _PROVIDERS else None
@@ -58,16 +62,16 @@ def _resolve_model(
         or prefixed_provider
         or (os.getenv("LLM_STRONG_PROVIDER") if strong_model else None)
         or os.getenv("LLM_PROVIDER")
-        or "anthropic"
+        or DEFAULT_PROVIDER
     ).strip().lower()
     if selected not in _PROVIDERS:
         raise ValueError(f"Unsupported LLM provider {selected!r}. Choose: {', '.join(_PROVIDERS)}")
     if not model_name:
         raise ValueError("LLM model name must not be empty.")
-    # A provider change needs its own model ID; never send Claude's default ID
+    # A provider change needs its own model ID; never send OpenRouter's default ID
     # to another provider when configuration is incomplete.
-    if model is None and not strong_model and not configured_model and selected != "anthropic":
-        raise ValueError("Set LLM_MODEL when selecting a provider other than anthropic.")
+    if model is None and not strong_model and not configured_model and selected != DEFAULT_PROVIDER:
+        raise ValueError(f"Set LLM_MODEL when selecting a provider other than {DEFAULT_PROVIDER}.")
 
     return selected, model_name
 

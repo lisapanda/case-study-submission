@@ -26,7 +26,8 @@ class ModelConfigurationTests(unittest.TestCase):
     def test_default_and_strong_fallback(self):
         get_strong_model()
         self.factory.assert_called_once_with(
-            "claude-haiku-4-5", model_provider="anthropic", timeout=120, max_retries=2
+            "gemini-4-argon", model_provider="openai", base_url="https://openrouter.ai/api/v1",
+            timeout=120, max_retries=2
         )
 
     def test_every_provider_routes_to_langchain(self):

@@ -73,7 +73,8 @@ class WorkspaceUITests(unittest.TestCase):
         self.assertIn("Production monitoring", future)
 
     def test_instructions_load_current_defaults_and_only_trimmed_providers(self):
-        app = AppTest.from_file(str(APP), default_timeout=30).run()
+        with patch.dict(os.environ, {"LLM_PROVIDER": "", "LLM_MODEL": ""}):
+            app = AppTest.from_file(str(APP), default_timeout=30).run()
         self.assertFalse(app.exception)
         self.assertEqual(app.selectbox(key="primary_provider").options,
                          ["OpenRouter", "Anthropic", "OpenAI", "Google Gemini"])

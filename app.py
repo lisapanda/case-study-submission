@@ -119,7 +119,7 @@ A fresh installation can have an empty dashboard until resumes have been parsed 
 
 ### Choose a model for API parsing
 
-Defaults come from the current environment and local `.env` settings. Choose Anthropic, OpenAI, Google Gemini, or OpenRouter and enter that provider's model ID. Use a model that accepts PDF input when parsing PDFs.
+The default provider is OpenRouter with model `gemini-4-argon`. Environment and local `.env` settings can override these defaults. Choose Anthropic, OpenAI, Google Gemini, or OpenRouter and enter that provider's model ID. Use a model that accepts PDF input when parsing PDFs.
 """)
     st.caption("Changes apply to the next API parse in this session. API keys are masked and kept in session memory; "
                "these inputs do not rewrite .env or change another session. No model request is made until you click Parse.")
