@@ -1,0 +1,25 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+.qa/
+build/
+dist/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Keep resume content and derived records out of version control by default.
+# Deliberately select the synthetic demonstration data before deployment.
+# data/raw/*
+data/extracted/*
+# data/processed/*
+data/archive/*
+data/gold/*
+!data/raw/.gitkeep
+!data/extracted/.gitkeep
+!data/processed/.gitkeep

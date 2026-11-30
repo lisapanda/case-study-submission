@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "resume-platform"
+version = "0.1.0"
+description = "Resume parsing, candidate search, and data-quality workspace"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit>=1.50",
+    "pydantic>=2,<3",
+    "pypdf",
+    "defusedxml>=0.7.1",
+    "phonenumbers>=8.13",
+    "python-dotenv",
+    "ipykernel",
+    "langchain>=1,<2",
+]
+
+[project.optional-dependencies]
+anthropic = ["langchain-anthropic>=1,<2"]
+openai = ["langchain-openai>=1,<2"]
+azure = ["langchain-openai>=1,<2"]
+google = ["langchain-google-genai>=4,<5"]
+vertex = ["langchain-google-vertexai>=3,<4"]
+bedrock = ["langchain-aws>=1,<2"]
+groq = ["langchain-groq>=1,<2"]
+ollama = ["langchain-ollama>=1,<2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+resume_platform = ["ui/*.html", "prompts/*.txt"]

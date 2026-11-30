@@ -1,0 +1,1469 @@
+<!doctype html>
+<!-- dashboard.py replaces the payload marker with a prepared snapshot. This
+     self-contained view renders/searches that data without making model calls. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidate Search · BD Talent Platform</title>
+<link rel="icon" href="data:,">
+<style>
+/* ---------- tokens (reference palette; dark steps selected, not flipped) ---------- */
+/* System dark mode applies only without an explicit light preference. A manual
+   dark selection repeats the palette so it also works on a light-mode system. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb; --surface-2: #f3f2ee; --surface-3: #ebeae5;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #6f6d68;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10); --border-strong: rgba(11,11,11,0.18);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6;
+  --muted-fill: #c3c2b7;
+  --heat-0: #cde2fb; --heat-1: #9ec5f4; --heat-2: #6da7ec; --heat-3: #3987e5; --heat-4: #256abf; --heat-5: #184f95; --heat-6: #0d366b;
+  --st-critical: #d03b3b; --st-serious: #ec835a; --st-warning: #fab219; --st-good: #0ca30c; --st-info: #898781;
+  --accent: #2a78d6; --accent-ink: #1c5cab; --accent-wash: rgba(42,120,214,0.10); --mark-bg: #fde7a6;
+  --shadow: 0 1px 2px rgba(11,11,11,0.06), 0 8px 24px rgba(11,11,11,0.06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #232321; --surface-3: #2c2c2a;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9c9a93;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.18);
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9;
+    --muted-fill: #4a4a46;
+    --heat-0: #0d366b; --heat-1: #104281; --heat-2: #184f95; --heat-3: #256abf; --heat-4: #3987e5; --heat-5: #6da7ec; --heat-6: #9ec5f4;
+    --accent: #3987e5; --accent-ink: #86b6ef; --accent-wash: rgba(57,135,229,0.16); --mark-bg: #5c4a12;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19; --surface-2: #232321; --surface-3: #2c2c2a;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #9c9a93;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.18);
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9;
+  --muted-fill: #4a4a46;
+  --heat-0: #0d366b; --heat-1: #104281; --heat-2: #184f95; --heat-3: #256abf; --heat-4: #3987e5; --heat-5: #6da7ec; --heat-6: #9ec5f4;
+  --accent: #3987e5; --accent-ink: #86b6ef; --accent-wash: rgba(57,135,229,0.16); --mark-bg: #5c4a12;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--text-primary); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent-ink); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+mark { background: var(--mark-bg); color: inherit; border-radius: 2px; padding: 0 1px; }
+
+/* ---------- top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 10px 20px;
+  background: var(--surface-1); border-bottom: 1px solid var(--border); }
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand strong { font-size: 15px; white-space: nowrap; }
+.brand span { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.tab { border: 0; background: transparent; padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; color: var(--text-secondary); }
+.tab:hover { background: var(--surface-2); color: var(--text-primary); }
+.tab[aria-selected="true"] { background: var(--accent-wash); color: var(--accent-ink); font-weight: 600; }
+.tab .count { margin-left: 6px; font-size: 11px; padding: 1px 6px; border-radius: 10px; background: var(--surface-3); color: var(--text-secondary); }
+.actions { display: flex; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border-strong); background: var(--surface-1); padding: 6px 10px;
+  border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.small { padding: 3px 8px; font-size: 12px; }
+.btn[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); color: var(--accent-ink); }
+
+/* ---------- scope bar (shared candidate filters; issues have separate filters) ---------- */
+.scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 20px; background: var(--surface-1);
+  border-bottom: 1px solid var(--border); font-size: 13px; }
+.scope .summary { color: var(--text-secondary); }
+.scope .summary b { color: var(--text-primary); }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 9px; border-radius: 12px; background: var(--surface-2);
+  border: 1px solid var(--border); font-size: 12px; }
+.chip button { border: 0; background: transparent; cursor: pointer; padding: 0 4px; border-radius: 8px; color: var(--text-secondary); line-height: 1.2; }
+.chip button:hover { background: var(--surface-3); color: var(--text-primary); }
+.linkish { border: 0; background: none; color: var(--accent-ink); cursor: pointer; padding: 2px 4px; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- layout ---------- */
+main { padding: 20px; max-width: 1440px; margin: 0 auto; }
+.page { display: none; }
+.page.active { display: block; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 4px 0 16px; }
+.page-head h1 { font-size: 20px; margin: 0 0 2px; }
+.page-head p { margin: 0; color: var(--text-secondary); max-width: 860px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); }
+.span-all { grid-column: 1 / -1; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0; }
+.card .sub { color: var(--text-secondary); font-size: 12.5px; margin: 2px 0 0; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.chart { width: 100%; min-height: 40px; }
+.chart svg { display: block; overflow: visible; }
+.section-title { font-size: 13px; text-transform: none; color: var(--text-secondary); margin: 24px 0 8px; font-weight: 600; }
+
+/* ---------- stat tiles ---------- */
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 16px; }
+.kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+.kpi .label { color: var(--text-secondary); font-size: 12.5px; }
+.kpi .value { font-size: 28px; font-weight: 600; margin-top: 2px; }
+.kpi .note { color: var(--text-muted); font-size: 12px; }
+
+/* ---------- insights list ---------- */
+.insights { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.insights li { display: flex; gap: 10px; align-items: baseline; }
+.insights li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 3px; background: var(--accent); transform: translateY(-2px); }
+
+/* ---------- search ---------- */
+.search-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.filters { position: sticky; top: 112px; max-height: calc(100vh - 128px); overflow: auto; }
+.filters h2 { margin-bottom: 8px; }
+.facet { border-top: 1px solid var(--border); padding: 10px 0; }
+.facet:first-of-type { border-top: 0; }
+.facet-title { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+.facet-title .mode { font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+.opt { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.opt:hover { background: var(--surface-2); }
+.opt .n { margin-left: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.opt.zero { color: var(--text-muted); }
+.opt input { margin: 0; accent-color: var(--accent); }
+.range { display: flex; gap: 8px; align-items: center; }
+.range input { width: 72px; padding: 4px 6px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface-1); }
+.searchbox { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+.searchbox input { flex: 1; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-1); font-size: 15px; }
+.reqs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.req { text-align: left; border: 1px solid var(--border-strong); background: var(--surface-1); border-radius: 10px; padding: 7px 10px; cursor: pointer; max-width: 260px; }
+.req strong { display: block; font-size: 13px; }
+.req span { display: block; font-size: 12px; color: var(--text-secondary); }
+.req:hover { background: var(--surface-2); }
+.req[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.results-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+.results-bar select { padding: 5px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-1); }
+.result { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; padding: 12px; border: 1px solid var(--border);
+  border-radius: 12px; background: var(--surface-1); margin-bottom: 8px; cursor: pointer; }
+.result:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+.result .who { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.result .who strong { font-size: 15px; }
+.result .role { color: var(--text-secondary); }
+.result .facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.result .snippet { margin-top: 6px; color: var(--text-secondary); font-size: 12.5px; }
+.result .why { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.result .side { text-align: right; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.years { font-size: 20px; font-weight: 600; }
+.years small { font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.tag.strong { color: var(--text-primary); }
+.ok { color: var(--text-secondary); }
+.ok::before { content: "✓ "; color: var(--st-good); font-weight: 700; }
+.miss { color: var(--text-muted); }
+.miss::before { content: "– "; }
+.star { border: 0; background: transparent; cursor: pointer; font-size: 18px; line-height: 1; color: var(--text-muted); padding: 2px; border-radius: 6px; }
+.star[aria-pressed="true"] { color: var(--s4); }
+.star:hover { background: var(--surface-2); }
+.match { font-weight: 600; font-size: 13px; }
+.meter { width: 90px; height: 6px; border-radius: 3px; background: var(--heat-0); overflow: hidden; }
+.meter > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.empty { padding: 40px; text-align: center; color: var(--text-secondary); border: 1px dashed var(--border-strong); border-radius: 12px; }
+
+/* ---------- severity (status color + shape + label, never color alone) ---------- */
+.sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; white-space: nowrap; color: var(--text-primary); }
+.sev svg { flex: none; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; background: var(--surface-2); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--surface-2); }
+tr.detail td { background: var(--surface-2); }
+.kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--text-secondary); }
+.kv dd { margin: 0; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+td.mono { white-space: nowrap; }
+.filters summary { list-style: none; cursor: pointer; }
+.filters summary::-webkit-details-marker { display: none; }
+.filters summary .hint { display: none; color: var(--accent-ink); font-size: 12px; font-weight: 400; }
+
+/* ---------- issue explorer ---------- */
+.issue-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.issue-filters select, .issue-filters input { padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface-1); }
+.finding { display: flex; flex-direction: column; gap: 6px; }
+.finding .big { font-size: 24px; font-weight: 600; }
+.finding p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+.evidence { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-word;
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
+
+/* ---------- legend & tooltip ---------- */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.tooltip { position: fixed; z-index: 60; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border-strong);
+  border-radius: 8px; padding: 8px 10px; box-shadow: var(--shadow); font-size: 12.5px; max-width: 320px; opacity: 0; transition: opacity .08s; }
+.tooltip.show { opacity: 1; }
+.tooltip .v { font-weight: 700; font-size: 14px; }
+.tooltip .l { color: var(--text-secondary); }
+.tooltip .row { display: flex; gap: 8px; align-items: center; }
+.tooltip .key { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.hit { cursor: pointer; }
+.hit:hover .mark, .hit:focus .mark { filter: brightness(1.12); }
+.hit:focus { outline: none; }
+.hit:focus .mark { stroke: var(--text-primary); stroke-width: 1.5px; }
+
+/* ---------- drawer ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.28); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.overlay.show { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(760px, 100vw); background: var(--page); z-index: 50; transform: translateX(100%);
+  transition: transform .18s ease-out; overflow-y: auto; border-left: 1px solid var(--border); box-shadow: var(--shadow); }
+.drawer.show { transform: none; }
+.drawer-head { position: sticky; top: 0; background: var(--surface-1); border-bottom: 1px solid var(--border); padding: 16px 20px; display: flex; gap: 12px; align-items: flex-start; z-index: 2; }
+.drawer-head h2 { margin: 0; font-size: 19px; }
+.drawer-body { padding: 16px 20px 40px; display: grid; gap: 14px; }
+.role-item { border-left: 3px solid var(--border-strong); padding: 2px 0 2px 12px; margin: 10px 0; }
+.role-item .t { font-weight: 600; }
+.role-item .m { color: var(--text-secondary); font-size: 12.5px; }
+.role-item ul { margin: 4px 0 0; padding-left: 18px; }
+details summary { cursor: pointer; color: var(--accent-ink); }
+.source-text { white-space: pre-wrap; font-size: 12px; max-height: 360px; overflow: auto; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+
+/* ---------- method page ---------- */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; counter-reset: step; }
+.step { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 12px; position: relative; }
+.step::before { counter-increment: step; content: counter(step); position: absolute; top: 10px; right: 12px; color: var(--text-muted); font-weight: 600; }
+.step b { display: block; margin-bottom: 4px; }
+.step p { margin: 0; font-size: 12.5px; color: var(--text-secondary); }
+.callout { border: 1px solid var(--border-strong); border-left: 4px solid var(--accent); background: var(--surface-1); border-radius: 10px; padding: 12px 14px; }
+.callout.warn { border-left-color: var(--st-warning); }
+.callout b { display: block; margin-bottom: 2px; }
+ul.plain { margin: 6px 0 0; padding-left: 18px; }
+ul.plain li { margin: 3px 0; }
+
+/* Collapse the sticky filter rail before narrow screens lose usable result width. */
+@media (max-width: 980px) {
+  .search-layout { grid-template-columns: 1fr; }
+  .filters { position: static; max-height: none; }
+  .grid.two { grid-template-columns: 1fr; }
+  .brand span { display: none; }
+  .filters summary .hint { display: inline; }
+}
+@media (max-width: 640px) {
+  main { padding: 12px; }
+  .topbar { flex-wrap: wrap; padding: 8px 12px; }
+  .tabs { order: 3; flex-basis: 100%; }
+  .result { grid-template-columns: 28px minmax(0, 1fr); }
+  .result .side { grid-column: 2; align-items: flex-start; text-align: left; flex-direction: row; flex-wrap: wrap; }
+  .grid, .grid.two { grid-template-columns: 1fr; }
+}
+@media print { .topbar, .scope, .filters, .actions { display: none; } .page { display: block !important; } }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="brand"><strong>BD Talent · Candidate Search</strong><span id="brand-sub"></span></div>
+  <nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
+  <div class="actions">
+    <button class="btn" id="contacts-toggle" aria-pressed="false" title="Contact details are masked by default">Show contacts</button>
+    <button class="btn" id="theme-toggle" title="Switch light / dark">Theme</button>
+  </div>
+</header>
+<div class="scope" id="scope" aria-live="polite"></div>
+<main id="main">
+  <section class="page" id="page-overview" aria-labelledby="tab-overview"></section>
+  <section class="page" id="page-search" aria-labelledby="tab-search"></section>
+  <section class="page" id="page-insights" aria-labelledby="tab-insights"></section>
+  <section class="page" id="page-issues" aria-labelledby="tab-issues"></section>
+  <section class="page" id="page-exports" aria-labelledby="tab-exports"></section>
+  <section class="page" id="page-method" aria-labelledby="tab-method"></section>
+</main>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1"></aside>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<!-- Keep data separate from executable JavaScript; dashboard.py escapes script
+     delimiters in the serialized payload before inserting it here. -->
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script>
+(() => {
+"use strict";
+
+// ======================================================================== data
+const PAYLOAD = JSON.parse(document.getElementById("payload").textContent);
+const META = PAYLOAD.meta;
+const ALL = PAYLOAD.candidates;
+const ISSUES = PAYLOAD.issues;
+const FILES = PAYLOAD.files;
+const BY_ID = new Map(ALL.map(c => [c.id, c]));
+const REGIONS = ["US", "Latin America", "Europe", "Middle East & Africa", "Asia-Pacific", "Global"];
+const SENIORITY = ["Junior (0-3 yrs)", "Mid (3-6 yrs)", "Senior (6-10 yrs)", "10+ yrs"];
+const SEV = [
+  { key: "high", label: "High", color: "var(--st-critical)", shape: "diamond" },
+  { key: "medium", label: "Medium", color: "var(--st-serious)", shape: "triangle" },
+  { key: "low", label: "Low", color: "var(--st-warning)", shape: "circle" },
+  { key: "info", label: "Info", color: "var(--st-info)", shape: "square" },
+];
+const SEV_BY_KEY = Object.fromEntries(SEV.map(s => [s.key, s]));
+// Role functions fold into seven groups so the timeline stays inside the validated 7-slot palette.
+const FN_GROUPS = [
+  { key: "buy", label: "Buy-side investing", fns: ["buy_side_investing"], color: "var(--s1)" },
+  { key: "sell", label: "Sell-side research", fns: ["sell_side_research"], color: "var(--s2)" },
+  { key: "bank", label: "Banking & trading", fns: ["investment_banking", "sales_trading"], color: "var(--s3)" },
+  { key: "pe", label: "Private equity / VC", fns: ["private_equity_vc"], color: "var(--s4)" },
+  { key: "quant", label: "Quant / strats", fns: ["quant_strats"], color: "var(--s5)" },
+  { key: "corp", label: "Consulting & corporate", fns: ["consulting", "corporate"], color: "var(--s6)" },
+  { key: "other", label: "Research & other", fns: ["research_academic", "other"], color: "var(--s7)" },
+];
+const SEAT_KEYS = [
+  { key: "Buy-side", label: "Buy-side", color: "var(--s1)" }, { key: "Sell-side", label: "Sell-side", color: "var(--s2)" },
+  { key: "Other", label: "Other", color: "var(--s3)" }, { key: "No current role", label: "No current role", color: "var(--muted-fill)" },
+];
+const FN_GROUP_OF = {};
+FN_GROUPS.forEach(g => g.fns.forEach(f => { FN_GROUP_OF[f] = g; }));
+
+// ======================================================================== helpers
+// Build text nodes instead of interpolating resume content into HTML. The same
+// helpers create accessible controls and SVG marks without a rendering library.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  setAttrs(el, attrs);
+  append(el, kids);
+  return el;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, ...kids) {
+  const el = document.createElementNS(SVGNS, tag);
+  setAttrs(el, attrs);
+  append(el, kids);
+  return el;
+}
+function setAttrs(el, attrs) {
+  if (!attrs) return;
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.setAttribute("class", v);
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+}
+function append(el, kids) {
+  for (const kid of kids.flat(Infinity)) {
+    if (kid === null || kid === undefined || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+}
+function fill(el, ...kids) { el.replaceChildren(); append(el, kids); return el; }
+const fmtYears = v => (v === null || v === undefined) ? "–" : (Math.round(v * 10) / 10).toFixed(1);
+const plural = (n, word, many) => `${n} ${n === 1 ? word : (many || word + "s")}`;
+const uniq = arr => [...new Set(arr)];
+const by = (fn, dir = 1) => (a, b) => { const x = fn(a), y = fn(b); return x < y ? -dir : x > y ? dir : 0; };
+const monthIdx = ym => { const [y, m] = ym.split("-").map(Number); return y * 12 + (m || 1) - 1; };
+const monthName = ym => { if (!ym) return ""; const [y, m] = ym.split("-").map(Number); return new Date(Date.UTC(y, (m || 1) - 1, 1)).toLocaleString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" }); };
+function median(values) {
+  if (!values.length) return null;
+  const v = [...values].sort((a, b) => a - b), mid = Math.floor(v.length / 2);
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+}
+function store(key, value) { try { localStorage.setItem("bdtalent." + key, JSON.stringify(value)); } catch (e) { /* storage blocked */ } }
+function load(key, fallback) { try { const v = localStorage.getItem("bdtalent." + key); return v === null ? fallback : JSON.parse(v); } catch (e) { return fallback; } }
+
+function sevIcon(sev, size = 10) {
+  const c = SEV_BY_KEY[sev], r = size / 2;
+  const svg = s("svg", { width: size, height: size, viewBox: `0 0 ${size} ${size}`, "aria-hidden": "true" });
+  const style = `fill:${c.color}`;
+  if (c.shape === "diamond") svg.append(s("polygon", { points: `${r},0 ${size},${r} ${r},${size} 0,${r}`, style }));
+  else if (c.shape === "triangle") svg.append(s("polygon", { points: `${r},0 ${size},${size} 0,${size}`, style }));
+  else if (c.shape === "circle") svg.append(s("circle", { cx: r, cy: r, r, style }));
+  else svg.append(s("rect", { width: size, height: size, rx: 2, style }));
+  return svg;
+}
+const sevBadge = sev => h("span", { class: "sev" }, sevIcon(sev), SEV_BY_KEY[sev].label);
+
+// Masking is a display preference: the embedded payload and full exports retain
+// contacts, so this UI switch is not an access-control boundary.
+function maskEmail(e) {
+  if (!e) return null;
+  const [user, domain = ""] = e.split("@");
+  return `${user.slice(0, 1)}•••@${domain.slice(0, 1)}•••${domain.includes(".") ? domain.slice(domain.lastIndexOf(".")) : ""}`;
+}
+function maskPhone(p) { return p ? p.replace(/\d(?=(?:\D*\d){4})/g, "•") : null; }
+const shownEmail = c => state.showContacts ? c.email : maskEmail(c.email);
+const shownPhone = c => state.showContacts ? c.phone : maskPhone(c.phone);
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function toCSV(rows, columns) {
+  // Match Python exports' formula protection for the browser's filtered download.
+  const esc = v => {
+    let t = Array.isArray(v) ? v.join("; ") : (v === null || v === undefined ? "" : String(v));
+    if (/^[\s]*[=+@-]/.test(t)) t = "\'" + t;
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  return "﻿" + [columns.map(c => c[0]).join(","), ...rows.map(r => columns.map(c => esc(c[1](r))).join(","))].join("\n");
+}
+
+// ======================================================================== state
+const FACETS = [
+  { key: "base", label: "Based in", values: c => c.base_regions, order: REGIONS },
+  { key: "coverage", label: "Covers markets", values: c => c.coverage_regions, order: REGIONS,
+    hint: "Markets covered, independent of where the candidate sits" },
+  { key: "approach", label: "Investment approach", values: c => uniq([c.primary_approach_label].concat(c.ever_systematic && c.primary_approach !== "systematic" ? ["Systematic / Quant"] : [])) },
+  { key: "side", label: "Current seat", values: c => [c.current_side], order: ["Buy-side", "Sell-side", "Other", "No current role"] },
+  { key: "sector", label: "Sector", values: c => c.sectors, modes: true },
+  { key: "asset", label: "Asset class", values: c => c.asset_classes },
+  { key: "function", label: "Has worked in", values: c => c.functions },
+  { key: "seniority", label: "Seniority (full-time years)", values: c => [c.seniority], order: SENIORITY },
+  { key: "cfa", label: "CFA", values: c => [c.cfa_label], order: ["CFA charterholder", "Passed Level III", "Passed Level II", "Passed Level I", "CFA candidate", "No CFA"] },
+  { key: "degree", label: "Degree", values: c => c.degree_types },
+  { key: "language", label: "Languages (as stated)", values: c => c.languages },
+  { key: "skill", label: "Technical skills", values: c => uniq(c.programming_languages.concat(c.data_tools)) },
+  { key: "flag", label: "Flags", values: c => flagsOf(c), order: ["Shortlisted", "Former Millennium", "Agency-submitted", "Has email or phone", "No high-severity issues", "Currently employed"] },
+];
+const FACET_BY_KEY = Object.fromEntries(FACETS.map(f => [f.key, f]));
+function flagsOf(c) {
+  const f = [];
+  if (state.shortlist.has(c.id)) f.push("Shortlisted");
+  if (c.ex_millennium) f.push("Former Millennium");
+  if (c.agency) f.push("Agency-submitted");
+  if (c.email_status === "valid" || c.phone_check.status === "valid") f.push("Has email or phone");
+  if (!c.high_issues) f.push("No high-severity issues");
+  if (c.current_side !== "No current role") f.push("Currently employed");
+  return f;
+}
+
+// Filters are shared across candidate pages. Only shortlist/theme preferences
+// persist locally; contact visibility resets and issues have their own controls.
+const state = {
+  page: "overview",
+  q: "",
+  sel: Object.fromEntries(FACETS.map(f => [f.key, new Set()])),
+  sectorMode: "any",
+  yearsMin: null,
+  yearsMax: null,
+  req: null,
+  sort: "best",
+  shortlist: new Set(load("shortlist", [])),
+  showContacts: false,
+  issueFilter: { severity: new Set(), category: "", candidate: "", detected: "", q: "" },
+  openIssue: null,
+};
+
+// ======================================================================== requisitions (preset searches)
+const has = (list, items) => items.some(i => list.includes(i));
+const REQS = [
+  { id: "junior-quant", title: "Junior quant analyst", blurb: "Systematic, up to 4 years",
+    set: { approach: ["Systematic / Quant"] }, yearsMax: 4,
+    nice: [
+      { label: "Python or C++", test: c => has(c.programming_languages, ["Python", "C++"]) },
+      { label: "Master's or above", test: c => has(c.degree_types, ["Master's", "MBA", "Doctorate"]) },
+      { label: "Currently employed", test: c => c.current_side !== "No current role" },
+      { label: "Equity or rates markets", test: c => has(c.asset_classes, ["Public Equities", "Rates & Fixed Income"]) },
+    ] },
+  { id: "us-healthcare", title: "US healthcare analyst", blurb: "Fundamental, based in the US",
+    set: { sector: ["Healthcare"], base: ["US"] },
+    nice: [
+      { label: "Healthcare is a primary sector", test: c => c.primary_sectors.includes("Healthcare") },
+      { label: "Buy-side seat", test: c => c.current_side === "Buy-side" },
+      { label: "3-10 years in investing", test: c => c.investment_years >= 3 && c.investment_years <= 10 },
+      { label: "Valid email", test: c => c.email_status === "valid" },
+    ] },
+  { id: "tmt-ls", title: "TMT long/short analyst", blurb: "Technology or media, US-based",
+    set: { sector: ["Technology", "Media & Telecom"], base: ["US"] },
+    nice: [
+      { label: "Hedge fund experience", test: c => c.experiences.some(r => ["hedge_fund", "multi_manager_hedge_fund"].includes(r.employer_type)) },
+      { label: "Buy-side seat", test: c => c.current_side === "Buy-side" },
+      { label: "CFA charterholder", test: c => c.cfa_status === "charterholder" },
+      { label: "Up to 10 years", test: c => c.total_years <= 10 },
+    ] },
+  { id: "apac-healthcare", title: "APAC healthcare coverage", blurb: "Healthcare, covering Asia-Pacific",
+    set: { sector: ["Healthcare"], coverage: ["Asia-Pacific"] },
+    nice: [
+      { label: "Some buy-side experience", test: c => c.buy_side_years > 0 },
+      { label: "8+ years in investing", test: c => c.investment_years >= 8 },
+      { label: "Contact details on file", test: c => c.email_status === "valid" || c.phone_check.status === "valid" },
+      { label: "Medical or MBA-level degree", test: c => has(c.degree_types, ["Medical degree", "MBA", "MBA-equivalent diploma (PGDM)"]) },
+    ] },
+  { id: "credit", title: "Credit / fixed income", blurb: "Credit, rates or securitized experience",
+    set: { asset: ["Credit", "Rates & Fixed Income", "Securitized Products"] },
+    nice: [
+      { label: "Buy-side seat", test: c => c.current_side === "Buy-side" },
+      { label: "Credit experience specifically", test: c => c.asset_classes.includes("Credit") },
+      { label: "SQL, Python or C++", test: c => has(c.programming_languages, ["SQL", "Python", "C++"]) },
+    ] },
+  { id: "europe", title: "Europe-based talent", blurb: "Any strategy, based in Europe",
+    set: { base: ["Europe"] },
+    nice: [
+      { label: "Buy-side seat", test: c => c.current_side === "Buy-side" },
+      { label: "Speaks 2+ stated languages", test: c => c.languages.length >= 2 },
+      { label: "Under 8 years", test: c => c.total_years < 8 },
+    ] },
+];
+const REQ_BY_ID = Object.fromEntries(REQS.map(r => [r.id, r]));
+
+function applyReq(id) {
+  clearFilters(false);
+  if (state.req === id) { state.req = null; return; }
+  const req = REQ_BY_ID[id];
+  state.req = id;
+  for (const [k, vals] of Object.entries(req.set)) vals.forEach(v => state.sel[k].add(v));
+  if (req.yearsMax !== undefined) state.yearsMax = req.yearsMax;
+  if (req.sort !== "best") state.sort = "best";
+}
+function reqScore(c) {
+  // Presets apply hard facets first; this score counts explicit optional checks.
+  // It is an explanation of rule matches, not a model prediction of suitability.
+  const req = state.req && REQ_BY_ID[state.req];
+  if (!req) return null;
+  const results = req.nice.map(n => ({ label: n.label, ok: !!n.test(c) }));
+  return { score: results.filter(r => r.ok).length / results.length, results };
+}
+
+// ======================================================================== filtering
+function searchTerms(q) {
+  const terms = [];
+  q.replace(/"([^"]+)"|(\S+)/g, (_, phrase, word) => { terms.push((phrase || word).toLowerCase()); return ""; });
+  return terms.filter(t => t.length > 1);
+}
+function searchFields(c) {
+  // Cache lowercase weighted fields once per snapshot; candidate facts are not
+  // edited in this view. Source-text hits carry less weight than names or roles.
+  if (!c._fields) {
+    const roles = c.experiences;
+    c._fields = [
+      [c.display_name + " " + (c.preferred_name || ""), 6],
+      [roles.map(r => r.title || "").join(" | "), 3],
+      [c.employers.join(" | ") + " | " + roles.map(r => r.employer).join(" | "), 3],
+      [c.sectors.join(" ") + " " + c.asset_classes.join(" ") + " " + c.functions.join(" "), 3],
+      [c.summary, 2],
+      [c.programming_languages.concat(c.data_tools, c.other_skills, c.languages).join(" | "), 2],
+      [roles.flatMap(r => r.highlights).join(" | ") + " | " + c.education.map(e => `${e.institution} ${e.degree || ""} ${e.field || ""}`).join(" | "), 1],
+      [c.search_text || "", 1],
+    ].map(([t, w]) => [t.toLowerCase(), w]);
+  }
+  return c._fields;
+}
+function keywordScore(c, terms) {
+  if (!terms.length) return 0;
+  let score = 0;
+  for (const t of terms) {
+    let found = false;
+    for (const [text, w] of searchFields(c)) {
+      let n = 0, i = text.indexOf(t);
+      while (i !== -1 && n < 3) { n++; i = text.indexOf(t, i + t.length); }
+      if (n) { score += w * n; found = true; }
+    }
+    if (!found) return 0;          // every term must appear somewhere
+  }
+  return score;
+}
+function passFacet(c, f, skipKey) {
+  // Facets combine with AND; selections within one facet use OR unless sector
+  // "all" is selected. skipKey supports counts unaffected by their own facet.
+  if (f.key === skipKey) return true;
+  const sel = state.sel[f.key];
+  if (!sel.size) return true;
+  const vals = f.values(c);
+  if (f.modes && state.sectorMode === "all") return [...sel].every(v => vals.includes(v));
+  return vals.some(v => sel.has(v));
+}
+function passYears(c) {
+  if (state.yearsMin !== null && c.total_years < state.yearsMin) return false;
+  if (state.yearsMax !== null && c.total_years > state.yearsMax) return false;
+  return true;
+}
+function matches(c, skipKey = null) {
+  if (!passYears(c)) return false;
+  for (const f of FACETS) if (!passFacet(c, f, skipKey)) return false;
+  if (state.q && keywordScore(c, searchTerms(state.q)) === 0) return false;
+  return true;
+}
+function filtered() { return ALL.filter(c => matches(c)); }
+function activeFilterCount() {
+  return FACETS.reduce((n, f) => n + state.sel[f.key].size, 0) + (state.q ? 1 : 0) + (state.yearsMin !== null ? 1 : 0) + (state.yearsMax !== null ? 1 : 0);
+}
+function clearFilters(alsoReq = true) {
+  FACETS.forEach(f => state.sel[f.key].clear());
+  state.q = ""; state.yearsMin = null; state.yearsMax = null; state.sectorMode = "any";
+  if (alsoReq) state.req = null;
+}
+function ranked(list) {
+  const terms = searchTerms(state.q);
+  const scored = list.map(c => ({ c, kw: keywordScore(c, terms), req: reqScore(c) }));
+  const sorters = {
+    best: (a, b) => ((b.req ? b.req.score : 0) - (a.req ? a.req.score : 0)) || (b.kw - a.kw) || (b.c.investment_years - a.c.investment_years),
+    years_desc: (a, b) => b.c.total_years - a.c.total_years,
+    years_asc: (a, b) => a.c.total_years - b.c.total_years,
+    name: (a, b) => a.c.display_name.localeCompare(b.c.display_name),
+    issues: (a, b) => (b.c.high_issues - a.c.high_issues) || (b.c.issue_count - a.c.issue_count),
+  };
+  return scored.sort(sorters[state.sort] || sorters.best);
+}
+
+// ======================================================================== tooltip
+const tip = document.getElementById("tooltip");
+function showTip(evtOrEl, content) {
+  fill(tip, ...[].concat(content));
+  tip.classList.add("show");
+  let x, y;
+  if (evtOrEl instanceof Event && "clientX" in evtOrEl && evtOrEl.clientX) { x = evtOrEl.clientX; y = evtOrEl.clientY; }
+  else { const r = (evtOrEl.target || evtOrEl).getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = x + 14, top = y - th - 10;
+  if (left + tw > window.innerWidth - 8) left = x - tw - 14;
+  if (top < 8) top = y + 18;
+  tip.style.left = Math.max(8, left) + "px";
+  tip.style.top = top + "px";
+}
+function hideTip() { tip.classList.remove("show"); }
+function tipRows(value, label, rows) {
+  return [h("div", { class: "v", text: value }), h("div", { class: "l", text: label }),
+    ...(rows || []).map(r => h("div", { class: "row" }, r.color ? h("span", { class: "key", style: `background:${r.color}` }) : null, h("span", { text: r.text })))];
+}
+function hoverable(el, contentFn, onClick) {
+  el.setAttribute("tabindex", "0");
+  el.classList.add("hit");
+  el.addEventListener("pointermove", e => showTip(e, contentFn()));
+  el.addEventListener("pointerleave", hideTip);
+  el.addEventListener("focus", e => showTip(e, contentFn()));
+  el.addEventListener("blur", hideTip);
+  if (onClick) {
+    el.setAttribute("role", "button");
+    el.addEventListener("click", () => { hideTip(); onClick(); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hideTip(); onClick(); } });
+  }
+  return el;
+}
+
+// ======================================================================== charts
+// Every chart is a card with a title, the SVG, and a table-view twin of the same rows.
+const charts = [];
+// Track active chart draw callbacks for size/theme changes. Defer initial drawing
+// until the card is attached, when its available width can be measured reliably.
+function chartCard({ title, sub, draw, table, legend, cls }) {
+  const body = h("div", { class: "chart" });
+  const tableBox = h("div", { class: "table-wrap", hidden: true });
+  const toggle = h("button", { class: "btn small", "aria-pressed": "false", text: "Table" });
+  toggle.addEventListener("click", () => {
+    const on = toggle.getAttribute("aria-pressed") !== "true";
+    toggle.setAttribute("aria-pressed", String(on));
+    body.hidden = on; tableBox.hidden = !on;
+    if (legendBox) legendBox.hidden = on;
+    if (on) tableBox.replaceChildren(table());
+  });
+  const legendBox = legend ? h("div", { class: "legend" }, legend()) : null;
+  const card = h("div", { class: "card " + (cls || "") },
+    h("div", { class: "card-head" }, h("div", null, h("h2", { text: title }), sub ? h("p", { class: "sub", text: sub }) : null), toggle),
+    body, legendBox, tableBox);
+  charts.push({ body, draw });
+  requestAnimationFrame(() => { body.replaceChildren(); draw(body); });
+  return card;
+}
+function simpleTable(headers, rows, numeric = []) {
+  return h("table", null,
+    h("thead", null, h("tr", null, headers.map((t, i) => h("th", { class: numeric.includes(i) ? "num" : null, text: t })))),
+    h("tbody", null, rows.map(r => h("tr", null, r.map((v, i) => h("td", { class: numeric.includes(i) ? "num" : null, text: v }))))));
+}
+const legendItem = (color, label, shape) => h("span", null,
+  shape === "line" ? h("i", { style: `background:${color};height:3px;width:14px` }) :
+  shape === "thin" ? h("i", { style: `background:${color};height:4px;width:14px` }) :
+  shape === "faded" ? h("i", { style: `background:${color};opacity:.5` }) : h("i", { style: `background:${color}` }), label);
+// A bar path: 4px rounded data end, square at the baseline.
+function barPath(x, y, w, hgt, r = 4) {
+  if (w <= 0) return "";
+  r = Math.min(r, w, hgt / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + hgt - r}Q${x + w},${y + hgt} ${x + w - r},${y + hgt}H${x}Z`;
+}
+// Clean axis: about five ticks on 1/2/2.5/5 steps; whole-number steps for counts.
+function niceScale(maxV, integer = true) {
+  if (!(maxV > 0)) return { max: 1, ticks: [0, 1] };
+  const raw = maxV / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+  let step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
+  if (integer) step = Math.max(1, Math.round(step));
+  const max = Math.ceil(maxV / step - 1e-9) * step, ticks = [];
+  for (let v = 0; v <= max + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
+  return { max, ticks };
+}
+function measure(text, size = 12) {
+  measure.ctx = measure.ctx || document.createElement("canvas").getContext("2d");
+  measure.ctx.font = `${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  return measure.ctx.measureText(text).width;
+}
+
+// Horizontal bars, one series: every bar in slot 1; value at the tip.
+function hbar(container, rows, { onClick, unit = "candidates", total } = {}) {
+  if (!rows.length) { container.append(h("div", { class: "empty", text: "No data in the current filter." })); return; }
+  const W = Math.max(280, container.clientWidth);
+  const labelW = Math.min(190, Math.max(...rows.map(r => measure(r.label))) + 12);
+  const rowH = 30, barH = 18, top = 4, valueW = 34;
+  const { max, ticks } = niceScale(Math.max(...rows.map(r => r.value)));
+  const plotW = W - labelW - valueW;
+  const svg = s("svg", { width: W, height: rows.length * rowH + top + 20, role: "img", "aria-label": "Bar chart" });
+  ticks.forEach(t => {
+    const x = labelW + (t / max) * plotW;
+    svg.append(s("line", { x1: x, x2: x, y1: top, y2: rows.length * rowH + top, style: "stroke:var(--grid);stroke-width:1" }));
+    svg.append(s("text", { x, y: rows.length * rowH + top + 14, "text-anchor": "middle", style: "fill:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums", text: t }));
+  });
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + (rowH - barH) / 2;
+    const w = (r.value / max) * plotW;
+    const g = s("g");
+    g.append(s("rect", { x: 0, y: top + i * rowH, width: W, height: rowH, style: "fill:transparent" }));
+    g.append(s("text", { x: labelW - 10, y: y + barH / 2 + 4, "text-anchor": "end", style: "fill:var(--text-secondary);font-size:12px", text: r.label }));
+    g.append(s("path", { class: "mark", d: barPath(labelW, y, Math.max(w, r.value ? 2 : 0), barH), style: `fill:${r.color || "var(--s1)"}` }));
+    g.append(s("text", { x: labelW + w + 6, y: y + barH / 2 + 4, style: "fill:var(--text-primary);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums", text: r.value }));
+    hoverable(g, () => tipRows(`${r.value} ${unit}`, r.label + (total ? ` · ${Math.round(r.value / total * 100)}% of ${total}` : ""), r.extra), onClick ? () => onClick(r) : null);
+    svg.append(g);
+  });
+  container.append(svg);
+}
+
+// Horizontal stacked bars: 2px surface gaps between segments; total at the tip.
+function hstack(container, rows, keys, { onClick, valueFmt = v => v, unit = "" } = {}) {
+  if (!rows.length) { container.append(h("div", { class: "empty", text: "No data in the current filter." })); return; }
+  const W = Math.max(280, container.clientWidth);
+  const labelW = Math.min(200, Math.max(...rows.map(r => measure(r.label))) + 12);
+  const rowH = 28, barH = 16, top = 4, valueW = 44;
+  const totals = rows.map(r => keys.reduce((t, k) => t + (r.values[k.key] || 0), 0));
+  const { max, ticks } = niceScale(Math.max(...totals), totals.every(Number.isInteger));
+  const plotW = W - labelW - valueW;
+  const svg = s("svg", { width: W, height: rows.length * rowH + top + 20, role: "img", "aria-label": "Stacked bar chart" });
+  ticks.forEach(t => {
+    const x = labelW + (t / max) * plotW;
+    svg.append(s("line", { x1: x, x2: x, y1: top, y2: rows.length * rowH + top, style: "stroke:var(--grid);stroke-width:1" }));
+    svg.append(s("text", { x, y: rows.length * rowH + top + 14, "text-anchor": "middle", style: "fill:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums", text: t }));
+  });
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + (rowH - barH) / 2;
+    svg.append(s("text", { x: labelW - 10, y: y + barH / 2 + 4, "text-anchor": "end", style: "fill:var(--text-secondary);font-size:12px", text: r.label }));
+    let x = labelW, totalV = 0;
+    const present = keys.filter(k => (r.values[k.key] || 0) > 0);
+    present.forEach((k, j) => {
+      const v = r.values[k.key];
+      totalV += v;
+      const full = (v / max) * plotW;
+      const w = Math.max(1, full - (j < present.length - 1 ? 2 : 0));   // 2px gap in the surface color
+      const last = j === present.length - 1;
+      const d = last ? barPath(x, y, w, barH) : `M${x},${y}h${w}v${barH}h${-w}Z`;
+      const g = s("g");
+      g.append(s("path", { class: "mark", d, style: `fill:${k.color}` }));
+      hoverable(g, () => tipRows(`${valueFmt(v)}${unit}`, `${k.label} · ${r.label}`), onClick ? () => onClick(r, k) : null);
+      svg.append(g);
+      x += full;
+    });
+    svg.append(s("text", { x: x + 6, y: y + barH / 2 + 4, style: "fill:var(--text-primary);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums", text: valueFmt(totalV) }));
+  });
+  container.append(svg);
+}
+
+// Heatmap on the sequential blue ramp, counts labelled inside cells, with a scale legend.
+function heatmap(container, rowLabels, colLabels, value, { onClick, rowTitle = "", unit = "candidates" } = {}) {
+  if (!rowLabels.length || !colLabels.length) { container.append(h("div", { class: "empty", text: "No data in the current filter." })); return; }
+  const W = Math.max(300, container.clientWidth);
+  const labelW = Math.min(170, Math.max(...rowLabels.map(r => measure(r))) + 14);
+  const headH = 34, cellH = 30, gap = 2;
+  const cellW = Math.max(36, Math.floor((W - labelW) / colLabels.length));
+  const max = Math.max(1, ...rowLabels.flatMap(r => colLabels.map(c => value(r, c))));
+  const svg = s("svg", { width: labelW + cellW * colLabels.length, height: headH + rowLabels.length * cellH + 4, role: "img", "aria-label": "Heatmap" });
+  colLabels.forEach((c, j) => {
+    const cx = labelW + j * cellW + cellW / 2;
+    const short = measure(c, 11) > cellW - 6 ? c.replace("Middle East & Africa", "ME & Africa").replace("Latin America", "LatAm").replace("Asia-Pacific", "APAC") : c;
+    svg.append(s("text", { x: cx, y: headH - 10, "text-anchor": "middle", style: "fill:var(--text-secondary);font-size:11px", text: short }));
+  });
+  rowLabels.forEach((r, i) => {
+    const y = headH + i * cellH;
+    svg.append(s("text", { x: labelW - 10, y: y + cellH / 2 + 4, "text-anchor": "end", style: "fill:var(--text-secondary);font-size:12px", text: r }));
+    colLabels.forEach((c, j) => {
+      const v = value(r, c);
+      const step = v ? Math.min(6, Math.max(0, Math.ceil((v / max) * 6))) : -1;
+      const fill = step < 0 ? "var(--surface-2)" : `var(--heat-${step})`;
+      const x = labelW + j * cellW;
+      const g = s("g");
+      g.append(s("rect", { class: "mark", x: x + gap / 2, y: y + gap / 2, width: cellW - gap, height: cellH - gap, rx: 3, style: `fill:${fill}` }));
+      if (v) {
+        const dark = isDarkTheme() ? step <= 3 : step >= 3;
+        g.append(s("text", { x: x + cellW / 2, y: y + cellH / 2 + 4, "text-anchor": "middle", style: `fill:${dark ? "#ffffff" : "#0b0b0b"};font-size:12px;font-weight:600;font-variant-numeric:tabular-nums`, text: v }));
+      }
+      hoverable(g, () => tipRows(`${v} ${unit}`, `${r} · ${c}`), v && onClick ? () => onClick(r, c) : null);
+      svg.append(g);
+    });
+  });
+  container.append(svg);
+  const scale = h("div", { class: "legend" }, h("span", { text: "Fewer" }),
+    ...[0, 1, 2, 3, 4, 5, 6].map(k => h("i", { style: `background:var(--heat-${k});width:18px;height:10px;border-radius:2px;display:inline-block` })),
+    h("span", { text: `More (max ${max})` }), rowTitle ? h("span", { text: rowTitle }) : null);
+  container.append(scale);
+}
+function isDarkTheme() {
+  const t = document.documentElement.getAttribute("data-theme");
+  return t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+
+// Career timeline: one row per candidate, segments coloured by role group.
+function gantt(container, list, { onRow } = {}) {
+  const rows = list.filter(c => c.timeline.length);
+  if (!rows.length) { container.append(h("div", { class: "empty", text: "No dated roles in the current filter." })); return; }
+  const W = Math.max(520, container.clientWidth);
+  const labelW = Math.min(190, Math.max(...rows.map(c => measure(c.display_name))) + 16);
+  const rowH = 30, top = 22, plotW = W - labelW - 12;
+  const starts = rows.flatMap(c => c.timeline.map(t => monthIdx(t.start)));
+  const ends = rows.flatMap(c => c.timeline.map(t => monthIdx(t.end)).concat([monthIdx(c.as_of.slice(0, 7))]));
+  const y0 = Math.floor(Math.min(...starts) / 12), y1 = Math.ceil((Math.max(...ends) + 1) / 12);
+  const m0 = y0 * 12, m1 = y1 * 12;
+  const X = m => labelW + ((m - m0) / (m1 - m0)) * plotW;
+  const svg = s("svg", { width: W, height: top + rows.length * rowH + 8, role: "img", "aria-label": "Career timelines" });
+  const stepYears = plotW / (y1 - y0) < 34 ? 2 : 1;
+  for (let y = y0; y <= y1; y += stepYears) {
+    svg.append(s("line", { x1: X(y * 12), x2: X(y * 12), y1: top - 4, y2: top + rows.length * rowH, style: "stroke:var(--grid);stroke-width:1" }));
+    if (y < y1) svg.append(s("text", { x: X(y * 12) + 2, y: top - 8, style: "fill:var(--text-muted);font-size:11px;font-variant-numeric:tabular-nums", text: y }));
+  }
+  rows.forEach((c, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    const rowG = s("g");
+    const label = s("text", { x: labelW - 10, y: cy + 4, "text-anchor": "end", style: "fill:var(--text-primary);font-size:12px;cursor:pointer", text: c.display_name });
+    rowG.append(label);
+    if (onRow) hoverable(rowG, () => tipRows(c.display_name, `${fmtYears(c.total_years)} full-time years · open profile`), () => onRow(c));
+    svg.append(rowG);
+    svg.append(s("line", { x1: labelW, x2: labelW + plotW, y1: cy, y2: cy, style: "stroke:var(--grid);stroke-width:1" }));
+    const sorted = [...c.timeline].sort((a, b) => (a.type === "full_time") - (b.type === "full_time"));
+    sorted.forEach(t => {
+      const grp = FN_GROUP_OF[t.function] || FN_GROUPS[6];
+      const thin = t.type !== "full_time";
+      const hh = thin ? 6 : 14;
+      const x = X(monthIdx(t.start)), x2 = X(monthIdx(t.end) + 1);
+      const g = s("g");
+      g.append(s("rect", { class: "mark", x, y: cy - hh / 2, width: Math.max(2, x2 - x - 2), height: hh, rx: thin ? 2 : 3,
+        style: `fill:${grp.color};opacity:${t.approximate ? 0.5 : 1}` }));
+      hoverable(g, () => tipRows(t.employer, `${t.title || ""}`, [
+        { color: grp.color, text: grp.label + (thin ? " · " + t.type.replace("_", " ") : "") },
+        { text: `${monthName(t.start)} – ${t.current ? "present" : monthName(t.end)}${t.approximate ? " (approximate: durations only)" : ""}` }]),
+        onRow ? () => onRow(c) : null);
+      svg.append(g);
+    });
+    const asOf = X(monthIdx(c.as_of.slice(0, 7)) + 1);
+    const tick = s("g");
+    tick.append(s("rect", { class: "mark", x: asOf - 1, y: cy - 10, width: 2, height: 20, style: "fill:var(--text-secondary)" }));
+    hoverable(tick, () => tipRows(monthName(c.as_of.slice(0, 7)), `Resume date for ${c.display_name} (${c.as_of_source})`));
+    svg.append(tick);
+  });
+  container.append(svg);
+}
+
+function rerenderCharts() {
+  charts.forEach(ch => { if (ch.body.isConnected && !ch.body.hidden) { ch.body.replaceChildren(); ch.draw(ch.body); } });
+}
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(rerenderCharts, 120); });
+
+// ======================================================================== aggregation
+function countBy(list, valuesFn, order) {
+  const m = new Map();
+  list.forEach(c => uniq(valuesFn(c)).forEach(v => m.set(v, (m.get(v) || 0) + 1)));
+  let rows = [...m.entries()].map(([label, value]) => ({ label, value }));
+  if (order) rows.sort(by(r => { const i = order.indexOf(r.label); return i === -1 ? 999 : i; }));
+  else rows.sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
+  return rows;
+}
+function goSearch(sets) {
+  clearFilters();
+  for (const [k, vals] of Object.entries(sets)) [].concat(vals).forEach(v => state.sel[k].add(v));
+  navigate("search");
+}
+
+// ======================================================================== pages
+function pageHead(title, text, ...right) {
+  return h("div", { class: "page-head" }, h("div", null, h("h1", { text: title }), text ? h("p", { text }) : null), right.length ? h("div", null, right) : null);
+}
+function kpi(label, value, note) {
+  return h("div", { class: "kpi" }, h("div", { class: "label", text: label }), h("div", { class: "value", text: value }), note ? h("div", { class: "note", text: note }) : null);
+}
+
+function insightsFor(list) {
+  const out = [];
+  const n = list.length;
+  if (!n) return ["No candidates match the current filters."];
+  const junior = list.filter(c => c.total_years < 3);
+  out.push(`${junior.length} of ${n} ${n === 1 ? "candidate is" : "candidates are"} within 3 years of full-time experience` + (junior.length ? ` (${junior.map(c => c.name).join(", ")}).` : "."));
+  const sectors = countBy(list, c => c.sectors);
+  if (sectors.length) out.push(`${sectors[0].label} is the most common sector (${sectors[0].value} of ${n}); ${sectors.length} sectors appear in total.`);
+  const buy = list.filter(c => c.current_side === "Buy-side").length, sell = list.filter(c => c.current_side === "Sell-side").length;
+  out.push(`${buy} have a buy-side seat on their resume, ${sell} on the sell side; ${list.filter(c => c.current_side === "Sell-side" && c.buy_side_years === 0).length} have never held a buy-side seat.`);
+  const outside = list.filter(c => c.covers_outside_base);
+  if (outside.length) out.push(`${outside.length} cover markets outside the region they are based in, which is why "Based in" and "Covers markets" are separate filters.`);
+  const sys = list.filter(c => c.ever_systematic);
+  out.push(`${sys.length} have systematic or quant experience; ${list.filter(c => c.primary_approach === "fundamental").length} have a fundamental primary approach.`);
+  const ex = list.filter(c => c.ex_millennium);
+  if (ex.length) out.push(`${ex.map(c => c.name).join(", ")} previously worked at Millennium (boomerang candidate).`);
+  const cfa = list.filter(c => c.cfa_status === "charterholder").length;
+  if (cfa) out.push(`${cfa} ${cfa === 1 ? "is a" : "are"} CFA charterholder${cfa === 1 ? "" : "s"}; ${list.filter(c => c.cfa_status === "level_3_passed").length} more passed Level III.`);
+  const noContact = list.filter(c => c.email_status !== "valid" && c.phone_check.status !== "valid");
+  if (noContact.length) out.push(`${noContact.length} cannot be contacted from the resume alone (missing or malformed details).`);
+  return out;
+}
+
+function seatRows(list) {
+  const regions = REGIONS.filter(r => list.some(c => c.base_regions.includes(r)));
+  return [{ label: "All candidates", region: null }, ...regions.map(r => ({ label: r, region: r }))].map(r => ({ ...r,
+    values: Object.fromEntries(SEAT_KEYS.map(k => [k.key, list.filter(c => (!r.region || c.base_regions.includes(r.region)) && c.current_side === k.key).length])) }));
+}
+function renderOverview(page) {
+  const list = filtered();
+  const yrs = list.map(c => c.total_years);
+  const high = ISSUES.filter(i => i.severity === "high" && (!i.candidate_id || list.some(c => c.id === i.candidate_id))).length;
+  fill(page, 
+    pageHead("Candidate pool overview", `${plural(ALL.length, "resume")} parsed into structured profiles. Every number on this page follows the filters in the bar above.`),
+    h("div", { class: "kpis" },
+      kpi("Candidates in view", list.length, `of ${ALL.length} parsed`),
+      kpi("Junior (under 3 years)", list.filter(c => c.total_years < 3).length, "full-time experience"),
+      kpi("Median experience", list.length ? `${fmtYears(median(yrs))} yrs` : "–", list.length ? `range ${fmtYears(Math.min(...yrs))}–${fmtYears(Math.max(...yrs))}` : ""),
+      kpi("Buy-side seat", list.filter(c => c.current_side === "Buy-side").length, "current seat"),
+      kpi("Systematic / quant", list.filter(c => c.ever_systematic).length, "any role"),
+      kpi("High-severity data issues", high, "see Data issues")),
+    h("div", { class: "grid two" },
+      h("div", { class: "card" }, h("div", { class: "card-head" }, h("div", null, h("h2", { text: "Key insights" }), h("p", { class: "sub", text: "Generated from the current selection" }))),
+        h("ul", { class: "insights" }, insightsFor(list).map(t => h("li", { text: t })))),
+      chartCard({ title: "Current seat by base region", sub: "Seats at the resume date; someone based in two regions counts in both",
+        draw: el => hstack(el, seatRows(list), SEAT_KEYS, { onClick: (r, k) => goSearch(r.region ? { side: k.key, base: r.region } : { side: k.key }), unit: " candidates" }),
+        legend: () => SEAT_KEYS.filter(k => list.some(c => c.current_side === k.key)).map(k => legendItem(k.color, k.label)),
+        table: () => simpleTable(["Base region", ...SEAT_KEYS.map(k => k.label)], seatRows(list).map(r => [r.label, ...SEAT_KEYS.map(k => r.values[k.key])]), [1, 2, 3, 4]) }),
+      chartCard({ title: "Where candidates are based", sub: "Region of the current base; click a bar to search",
+        draw: el => hbar(el, countBy(list, c => c.base_regions, REGIONS), { onClick: r => goSearch({ base: r.label }), total: list.length }),
+        table: () => simpleTable(["Region", "Candidates"], countBy(list, c => c.base_regions, REGIONS).map(r => [r.label, r.value]), [1]) }),
+      chartCard({ title: "Markets covered", sub: "Regions covered in any role (not office location)",
+        draw: el => hbar(el, countBy(list, c => c.coverage_regions, REGIONS), { onClick: r => goSearch({ coverage: r.label }), total: list.length }),
+        table: () => simpleTable(["Region covered", "Candidates"], countBy(list, c => c.coverage_regions, REGIONS).map(r => [r.label, r.value]), [1]) }),
+      chartCard({ title: "Sector coverage", sub: "Candidates who covered each sector in any role",
+        draw: el => hbar(el, countBy(list, c => c.sectors), { onClick: r => goSearch({ sector: r.label }), total: list.length }),
+        table: () => simpleTable(["Sector", "Candidates"], countBy(list, c => c.sectors).map(r => [r.label, r.value]), [1]) }),
+      chartCard({ title: "Experience by candidate", sub: "Full-time years, split into investment roles and everything else",
+        draw: el => hstack(el, [...list].sort(by(c => -c.total_years)).map(c => ({ id: c.id, label: c.display_name,
+          values: { inv: c.investment_years, other: Math.max(0, Math.round((c.total_years - c.investment_years) * 10) / 10) } })),
+          [{ key: "inv", label: "Investment roles", color: "var(--s1)" }, { key: "other", label: "Other full-time roles", color: "var(--muted-fill)" }],
+          { valueFmt: v => fmtYears(v), unit: " yrs", onClick: r => openProfile(r.id) }),
+        legend: () => [legendItem("var(--s1)", "Investment roles"), legendItem("var(--muted-fill)", "Other full-time roles")],
+        table: () => simpleTable(["Candidate", "Total years", "Investment", "Buy-side", "Sell-side", "Seniority"],
+          [...list].sort(by(c => -c.total_years)).map(c => [c.display_name, fmtYears(c.total_years), fmtYears(c.investment_years), fmtYears(c.buy_side_years), fmtYears(c.sell_side_years), c.seniority]), [1, 2, 3, 4]) }),
+    ));
+}
+
+// ---------------------------------------------------------------- search page
+function facetPanel() {
+  const active = activeFilterCount();
+  const panel = h("details", { class: "card filters", open: state.filtersOpen ?? window.innerWidth > 980 });
+  panel.addEventListener("toggle", () => { state.filtersOpen = panel.open; });
+  panel.append(h("summary", { class: "card-head" }, h("h2", null, "Filters", active ? ` (${active})` : "", h("span", { class: "hint", text: " · show / hide" })),
+    h("button", { class: "linkish", text: "Clear all", onclick: e => { e.preventDefault(); clearFilters(); renderAll(); } })));
+  const yr = h("div", { class: "facet" }, h("div", { class: "facet-title", text: "Full-time years" }),
+    h("div", { class: "range" },
+      h("label", null, h("span", { class: "sr-only", text: "Minimum years" }), h("input", { type: "number", min: 0, max: 40, step: 0.5, placeholder: "min", value: state.yearsMin ?? "",
+        onchange: e => { state.yearsMin = e.target.value === "" ? null : Number(e.target.value); renderAll(); } })),
+      h("span", { text: "to" }),
+      h("label", null, h("span", { class: "sr-only", text: "Maximum years" }), h("input", { type: "number", min: 0, max: 40, step: 0.5, placeholder: "max", value: state.yearsMax ?? "",
+        onchange: e => { state.yearsMax = e.target.value === "" ? null : Number(e.target.value); renderAll(); } }))));
+  panel.append(yr);
+  for (const f of FACETS) {
+    const base = ALL.filter(c => matches(c, f.key));
+    const counts = new Map();
+    base.forEach(c => uniq(f.values(c)).forEach(v => counts.set(v, (counts.get(v) || 0) + 1)));
+    let options = uniq(ALL.flatMap(c => f.values(c)).concat([...state.sel[f.key]]));
+    if (f.key === "flag") options = f.order.filter(o => options.includes(o) || o === "Shortlisted");
+    else if (f.order) options.sort(by(o => { const i = f.order.indexOf(o); return i === -1 ? 999 : i; }));
+    else options.sort((a, b) => (counts.get(b) || 0) - (counts.get(a) || 0) || a.localeCompare(b));
+    if (!options.length) continue;
+    const title = h("div", { class: "facet-title" }, h("span", { text: f.label }));
+    if (f.modes) {
+      const mode = h("button", { class: "linkish mode", text: state.sectorMode === "any" ? "match any" : "match all",
+        title: "Toggle whether a candidate needs any or all selected sectors",
+        onclick: () => { state.sectorMode = state.sectorMode === "any" ? "all" : "any"; renderAll(); } });
+      title.append(mode);
+    }
+    const box = h("div", { class: "facet", role: "group", "aria-label": f.label }, title);
+    if (f.hint) box.append(h("div", { class: "sub", style: "margin:-2px 0 4px;font-size:11.5px", text: f.hint }));
+    options.forEach(o => {
+      const n = counts.get(o) || 0, checked = state.sel[f.key].has(o);
+      box.append(h("label", { class: "opt" + (n === 0 && !checked ? " zero" : "") },
+        h("input", { type: "checkbox", checked, onchange: e => { e.target.checked ? state.sel[f.key].add(o) : state.sel[f.key].delete(o); state.req = state.req && reqStillValid() ? state.req : null; renderAll(); } }),
+        h("span", { text: o }), h("span", { class: "n", text: n })));
+    });
+    panel.append(box);
+  }
+  return panel;
+}
+function reqStillValid() {
+  const req = REQ_BY_ID[state.req];
+  return req && Object.entries(req.set).every(([k, vals]) => vals.every(v => state.sel[k].has(v)));
+}
+
+function resultCard({ c, kw, req }) {
+  const terms = searchTerms(state.q);
+  const star = h("button", { class: "star", "aria-pressed": String(state.shortlist.has(c.id)), "aria-label": `Shortlist ${c.display_name}`, text: state.shortlist.has(c.id) ? "★" : "☆",
+    onclick: e => { e.stopPropagation(); toggleShortlist(c.id); } });
+  const roleLine = c.current_employer ? `${c.current_title} · ${c.current_employer}` : `No current role · last: ${c.latest_title} · ${c.latest_employer}`;
+  const facts = h("div", { class: "facts" },
+    h("span", { class: "tag strong", text: `${c.base_city || ""}${c.base_city ? ", " : ""}${c.base_countries.join(" / ")}${c.location_inferred ? " (inferred)" : ""}` }),
+    h("span", { class: "tag", text: c.primary_approach_label }),
+    h("span", { class: "tag", text: c.current_side }),
+    uniq(c.primary_sectors.concat(c.sectors)).slice(0, 4).map(x => h("span", { class: "tag", text: x })),
+    c.cfa_status !== "none" ? h("span", { class: "tag", text: c.cfa_label }) : null,
+    c.ex_millennium ? h("span", { class: "tag strong", text: "Former Millennium" }) : null,
+    c.agency ? h("span", { class: "tag", text: "Via agency" }) : null);
+  const card = h("article", { class: "result", tabindex: 0, "aria-label": c.display_name },
+    h("div", null, star),
+    h("div", null,
+      h("div", { class: "who" }, h("strong", null, highlight(c.display_name, terms)), c.preferred_name ? h("span", { class: "role", text: `"${c.preferred_name}"` }) : null,
+        h("span", { class: "role" }, highlight(roleLine, terms))),
+      facts,
+      terms.length ? h("div", { class: "snippet" }, snippet(c, terms)) : h("div", { class: "snippet", text: c.summary }),
+      req ? h("div", { class: "why" }, req.results.map(r => h("span", { class: r.ok ? "ok" : "miss", text: r.label }))) : null),
+    h("div", { class: "side" },
+      h("div", { class: "years" }, fmtYears(c.total_years), h("small", { text: " yrs" })),
+      h("div", { class: "sub", text: `${fmtYears(c.investment_years)} in investing` }),
+      req ? h("div", { title: "Share of nice-to-haves met" }, h("div", { class: "match", text: `${Math.round(req.score * 100)}% match` }), h("div", { class: "meter" }, h("span", { style: `width:${Math.round(req.score * 100)}%` }))) : null,
+      c.issue_count ? h("button", { class: "linkish", style: "font-size:12px", text: `${plural(c.issue_count, "data issue")}${c.high_issues ? ` (${c.high_issues} high)` : ""}`,
+        onclick: e => { e.stopPropagation(); state.issueFilter = { severity: new Set(), category: "", candidate: c.display_name, detected: "", q: "" }; navigate("issues"); } }) : null));
+  card.addEventListener("click", () => openProfile(c.id));
+  card.addEventListener("keydown", e => { if (e.key === "Enter" && e.target === card) openProfile(c.id); });
+  return card;
+}
+function highlight(text, terms) {
+  // Escape regex operators in user queries and emit safe text/mark nodes.
+  if (!terms.length || !text) return [text];
+  const re = new RegExp("(" + terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+  return text.split(re).map((part, i) => i % 2 ? h("mark", { text: part }) : part);
+}
+function snippet(c, terms) {
+  const text = (c.search_text || "").replace(/\s+/g, " ");
+  const lower = text.toLowerCase();
+  let at = -1;
+  for (const t of terms) { const i = lower.indexOf(t); if (i !== -1 && (at === -1 || i < at)) at = i; }
+  if (at === -1) return highlight(c.summary, terms);
+  const start = Math.max(0, at - 90), end = Math.min(text.length, at + 160);
+  return [start > 0 ? "…" : "", ...highlight(text.slice(start, end), terms), end < text.length ? "…" : ""];
+}
+function toggleShortlist(id) {
+  state.shortlist.has(id) ? state.shortlist.delete(id) : state.shortlist.add(id);
+  store("shortlist", [...state.shortlist]);
+  renderAll();
+}
+const CSV_COLUMNS = [
+  ["candidate_id", c => c.id], ["name", c => c.display_name], ["email", c => state.showContacts ? c.email : maskEmail(c.email)],
+  ["phone", c => state.showContacts ? c.phone : maskPhone(c.phone)], ["base", c => [c.base_city, ...c.base_countries].filter(Boolean)],
+  ["base_regions", c => c.base_regions], ["coverage_regions", c => c.coverage_regions], ["current_employer", c => c.current_employer],
+  ["current_title", c => c.current_title], ["current_side", c => c.current_side], ["approach", c => c.primary_approach_label],
+  ["sectors", c => c.sectors], ["total_years", c => c.total_years], ["investment_years", c => c.investment_years],
+  ["seniority", c => c.seniority], ["cfa", c => c.cfa_label], ["highest_degree", c => c.highest_degree], ["languages", c => c.languages],
+  ["skills", c => c.programming_languages.concat(c.data_tools)], ["ex_millennium", c => c.ex_millennium], ["agency", c => c.agency],
+  ["data_issues", c => c.issue_count], ["source_file", c => c.source_file],
+];
+
+function renderSearch(page) {
+  const list = filtered();
+  const rankedList = ranked(list);
+  const input = h("input", { type: "search", placeholder: 'Search names, firms, sectors, skills… (e.g. "long/short" healthcare)', value: state.q, "aria-label": "Keyword search" });
+  let t;
+  input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = input.value.trim(); renderAll(true); }, 180); });
+  const reqs = h("div", { class: "reqs", role: "group", "aria-label": "Search by job requisition" },
+    REQS.map(r => h("button", { class: "req", "aria-pressed": String(state.req === r.id), onclick: () => { applyReq(r.id); renderAll(); } },
+      h("strong", { text: r.title }), h("span", { text: r.blurb }))));
+  const sort = h("select", { "aria-label": "Sort results", onchange: e => { state.sort = e.target.value; renderAll(); } },
+    [["best", state.req ? "Best match" : (state.q ? "Most relevant" : "Most investment experience")], ["years_desc", "Most experience"], ["years_asc", "Least experience"], ["name", "Name"], ["issues", "Most data issues"]]
+      .map(([v, l]) => h("option", { value: v, selected: state.sort === v, text: l })));
+  const shortlisted = ALL.filter(c => state.shortlist.has(c.id));
+  const results = h("div", null,
+    h("div", { class: "searchbox" }, input),
+    h("div", { class: "sub", style: "margin:-4px 0 6px", text: "Search by job requisition: presets set the must-haves as filters and rank by nice-to-haves." }),
+    reqs,
+    h("div", { class: "results-bar" },
+      h("div", null, h("b", { text: plural(list.length, "candidate") }), ` of ${ALL.length}`, state.req ? ` · ranked for "${REQ_BY_ID[state.req].title}"` : ""),
+      h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" },
+        h("span", { class: "sub", text: `★ ${shortlisted.length} shortlisted` }),
+        h("button", { class: "btn small", disabled: !shortlisted.length, text: "Export shortlist", onclick: () => download("shortlist.csv", toCSV(shortlisted, CSV_COLUMNS), "text/csv") }),
+        h("button", { class: "btn small", disabled: !list.length, text: "Export results", onclick: () => download("search_results.csv", toCSV(rankedList.map(r => r.c), CSV_COLUMNS), "text/csv") }),
+        sort)),
+    rankedList.length ? rankedList.map(resultCard) :
+      h("div", { class: "empty" }, h("div", { text: "No candidate matches every filter." }), h("button", { class: "linkish", text: "Clear filters", onclick: () => { clearFilters(); renderAll(); } })));
+  fill(page, 
+    pageHead("Search candidates", "Filter on any combination of market, approach, sector and experience, or start from a job requisition. Click a candidate for the full profile."),
+    h("div", { class: "search-layout" }, facetPanel(), results));
+  if (state._focusSearch) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); state._focusSearch = false; }
+}
+
+// ---------------------------------------------------------------- insights page
+function renderInsights(page) {
+  const list = filtered();
+  const sectors = countBy(list, c => c.sectors).map(r => r.label);
+  const baseCols = REGIONS.filter(r => list.some(c => c.base_regions.includes(r)));
+  const covCols = REGIONS.filter(r => list.some(c => c.coverage_regions.includes(r)));
+  const employers = countBy(list, c => c.employers).filter(r => r.value >= 1).slice(0, 12);
+  const smallBars = (title, sub, fn, facet, order) => chartCard({ title, sub,
+    draw: el => hbar(el, countBy(list, fn, order).slice(0, 8), { onClick: facet ? r => goSearch({ [facet]: r.label }) : null, total: list.length }),
+    table: () => simpleTable([title, "Candidates"], countBy(list, fn, order).map(r => [r.label, r.value]), [1]) });
+  fill(page, 
+    pageHead("Insights", "Distributions across the current selection. Click any bar or cell to search that slice."),
+    h("div", { class: "grid two" },
+      chartCard({ title: "Sector × where candidates are based", sub: "Candidates per sector and base region",
+        draw: el => heatmap(el, sectors, baseCols, (r, c) => list.filter(x => x.sectors.includes(r) && x.base_regions.includes(c)).length,
+          { onClick: (r, c) => goSearch({ sector: r, base: c }) }),
+        table: () => simpleTable(["Sector", ...baseCols], sectors.map(r => [r, ...baseCols.map(c => list.filter(x => x.sectors.includes(r) && x.base_regions.includes(c)).length)]), baseCols.map((_, i) => i + 1)) }),
+      chartCard({ title: "Where they sit × what they cover", sub: "Rows: base region · columns: markets covered",
+        draw: el => heatmap(el, baseCols, covCols, (r, c) => list.filter(x => x.base_regions.includes(r) && x.coverage_regions.includes(c)).length,
+          { onClick: (r, c) => goSearch({ base: r, coverage: c }) }),
+        table: () => simpleTable(["Based in", ...covCols], baseCols.map(r => [r, ...covCols.map(c => list.filter(x => x.base_regions.includes(r) && x.coverage_regions.includes(c)).length)]), covCols.map((_, i) => i + 1)) }),
+      chartCard({ title: "Career paths", sub: "Each row is a candidate; thin bars are internships and projects, faded bars are approximate (no dates). The grey tick marks the resume date.", cls: "span-all",
+        draw: el => gantt(el, [...list].sort(by(c => -c.total_years)), { onRow: c => openProfile(c.id) }),
+        legend: () => [...FN_GROUPS.map(g => legendItem(g.color, g.label)), legendItem("var(--text-secondary)", "Internship / project", "thin"), legendItem("var(--s1)", "Approximate", "faded")],
+        table: () => simpleTable(["Candidate", "Employer", "Title", "Function", "From", "To"],
+          list.flatMap(c => c.timeline.map(t => [c.display_name, t.employer, t.title || "", (FN_GROUP_OF[t.function] || FN_GROUPS[6]).label + (t.type !== "full_time" ? " (" + t.type.replace("_", " ") + ")" : ""), monthName(t.start), t.current ? "present" : monthName(t.end)]))) }),
+      chartCard({ title: "Talent sources: firms in the pool", sub: "Candidates who have worked at each firm (canonical names)",
+        draw: el => hbar(el, employers, { total: list.length }),
+        table: () => simpleTable(["Firm", "Candidates"], countBy(list, c => c.employers).map(r => [r.label, r.value]), [1]) }),
+      chartCard({ title: "Functions held", sub: "Candidates who have held each kind of role (full-time or internship)",
+        draw: el => hbar(el, countBy(list, c => c.functions), { onClick: r => goSearch({ function: r.label }), total: list.length }),
+        table: () => simpleTable(["Function", "Candidates"], countBy(list, c => c.functions).map(r => [r.label, r.value]), [1]) }),
+    ),
+    h("h3", { class: "section-title", text: "Credentials and skills" }),
+    h("div", { class: "grid" },
+      smallBars("CFA status", "As stated on the resume", c => [c.cfa_label], "cfa", FACET_BY_KEY.cfa.order),
+      smallBars("Degrees held", "Secondary school excluded", c => c.degree_types, "degree"),
+      smallBars("Programming and data tools", "Top 8", c => uniq(c.programming_languages.concat(c.data_tools)), "skill"),
+      smallBars("Languages stated", "Only languages the resume lists", c => c.languages, "language"),
+      smallBars("Asset classes", "Across all roles", c => c.asset_classes, "asset"),
+      smallBars("Seniority", "Full-time years, banded", c => [c.seniority], "seniority", SENIORITY)));
+}
+
+// ---------------------------------------------------------------- data issues page
+function issueMatches(i) {
+  const f = state.issueFilter;
+  if (f.severity.size && !f.severity.has(i.severity)) return false;
+  if (f.category && i.category !== f.category) return false;
+  if (f.candidate && i.candidate !== f.candidate) return false;
+  if (f.detected && !i.detected_by.includes(f.detected)) return false;
+  if (f.q) { const blob = `${i.title} ${i.detail} ${i.evidence} ${i.handling} ${i.candidate}`.toLowerCase(); if (!blob.includes(f.q.toLowerCase())) return false; }
+  return true;
+}
+function findingCards() {
+  const ds = META.dataset;
+  const docs = META.documents;
+  const cnt = (pred) => ISSUES.filter(pred).length;
+  const files = ALL.length;
+  const layout = docs.filter(d => d.diagnostics.tables || d.diagnostics.textboxes || d.diagnostics.unmapped_glyphs).length;
+  const metaFiles = new Set(ISSUES.filter(i => i.title.startsWith("Document metadata")).map(i => i.file)).size;
+  const contact = ISSUES.filter(i => i.category === "Contact details" && ["high", "medium"].includes(i.severity));
+  const llm = ISSUES.filter(i => i.detected_by.includes("LLM review")).length;
+  const sensitive = ISSUES.filter(i => i.category === "Privacy & compliance" && i.title.startsWith("Resume includes"));
+  const asOf = uniq(docs.map(d => (d.as_of || "Unknown").slice(0, 7))).sort();
+  const cards = [
+    { big: `${contact.length}`, title: "Contact details missing or broken", text: `${cnt(i => i.title === "No contact details on the resume")} resumes have no email or phone at all; ${cnt(i => i.title === "Email address is malformed")} email is malformed and ${cnt(i => i.title === "Phone number is not valid")} phone number fails validation.`, filter: { category: "Contact details" } },
+    { big: `${layout} of ${files}`, title: "Layouts that defeat simple parsers", text: "Layout tables, a name hidden in a text box, a PDF whose ligatures have no character mapping, and a two-column page that interleaves. All handled by the extractor or by sending the PDF itself to the LLM.", filter: { category: "Extraction & layout" } },
+    { big: `${ds.employer_collisions.reduce((n, c) => n + Object.keys(c.firms).length, 0)}`, title: "Same name, different firm", text: `${ds.employer_collisions.map(c => `"${c.token[0].toUpperCase() + c.token.slice(1)}" is ${Object.keys(c.firms).length} different employers`).join("; ")}. J.P. Morgan is written ${(ds.employer_spellings["J.P. Morgan"] || []).length} ways, including a typo.`, filter: { category: "Entity resolution" } },
+    { big: `${llm}`, title: "Claims that contradict the record", text: "Stated years against dated roles, a Bain role describing McKinsey work, a Millennium role naming two teams, repeated bullets. Flagged with verbatim evidence; values are never silently changed.", filter: { category: "Consistency" } },
+    { big: asOf.map(a => monthName(a)).join(" / "), title: "\"Present\" depends on the resume date", text: `Resume dates come from document metadata or the file name. Counting "Present" as today would add ${Math.min(...ALL.map(c => c.resume_age_months))}-${Math.max(...ALL.map(c => c.resume_age_months))} months to every current role.`, filter: { category: "Provenance & freshness" } },
+    { big: `${metaFiles} of ${files}`, title: "Metadata names other people", text: "Title and author fields carry the template's original owner or an editor, never the candidate. Names are masked here; strip metadata before sharing files.", filter: { q: "metadata" } },
+    { big: `${sensitive.length}`, title: "Sensitive personal data present", text: `${Object.entries(sensitive.reduce((m, i) => { const k = i.title.replace("Resume includes ", "").replace(/^an? /, ""); m[k] = (m[k] || 0) + 1; return m; }, {})).map(([k, n]) => `${k[0].toUpperCase() + k.slice(1)} (${n})`).join(", ")}. None of it is extracted, stored or filterable.`, filter: { category: "Privacy & compliance" } },
+    { big: `${ds.hidden_text_runs}`, title: "Hidden or white text (prompt injection)", text: ds.hidden_text_runs ? "Hidden runs found; review before parsing." : "No hidden, white or tiny-font text in any file. The LLM prompt still treats resume content strictly as data.", filter: null },
+  ];
+  return cards.map(cd => h("div", { class: "card finding" },
+    h("div", { class: "big", text: cd.big }), h("h2", { text: cd.title }), h("p", { text: cd.text }),
+    cd.filter ? h("div", null, h("button", { class: "linkish", style: "padding-left:0", text: "Show these issues",
+      onclick: () => { state.issueFilter = { severity: new Set(), category: cd.filter.category || "", candidate: "", detected: "", q: cd.filter.q || "" }; renderAll(); document.getElementById("issue-table").scrollIntoView({ behavior: "smooth" }); } })) : null));
+}
+function renderIssues(page) {
+  const sevCount = k => ISSUES.filter(i => i.severity === k).length;
+  const cats = uniq(ISSUES.map(i => i.category)).sort();
+  const people = uniq(ISSUES.map(i => i.candidate)).sort((a, b) => (a === "All files") - (b === "All files") || a.localeCompare(b));
+  const keys = SEV.map(sv => ({ key: sv.key, label: sv.label, color: sv.color }));
+  const rowsBy = (field, labels) => labels.map(l => ({ label: l, values: Object.fromEntries(SEV.map(sv => [sv.key, ISSUES.filter(i => i[field] === l && i.severity === sv.key).length])) }));
+  const f = state.issueFilter;
+  const shown = ISSUES.filter(issueMatches);
+  const q = h("input", { type: "search", placeholder: "Search issues", value: f.q, "aria-label": "Search issues" });
+  let t; q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { f.q = q.value; renderAll(); setTimeout(() => { const el = document.querySelector('#page-issues input[type="search"]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }); }, 200); });
+  const select = (label, value, options, onchange) => h("select", { "aria-label": label, onchange: e => { onchange(e.target.value); renderAll(); } },
+    h("option", { value: "", text: label }), options.map(o => h("option", { value: o, selected: value === o, text: o })));
+  const table = h("table", { id: "issue-table" },
+    h("thead", null, h("tr", null, ["ID", "Severity", "Category", "Candidate", "Issue", "Found by"].map(x => h("th", { text: x })))),
+    h("tbody", null, shown.flatMap(i => {
+      const open = state.openIssue === i.id;
+      const row = h("tr", { class: "clickable", tabindex: 0, "aria-expanded": String(open) },
+        h("td", { class: "mono", text: i.id }), h("td", null, sevBadge(i.severity)), h("td", { text: i.category }),
+        h("td", { text: i.candidate }), h("td", { text: i.title }), h("td", { text: i.detected_by }));
+      const toggle = () => { state.openIssue = open ? null : i.id; renderAll(); };
+      row.addEventListener("click", toggle);
+      row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      if (!open) return [row];
+      const cand = i.candidate_id ? BY_ID.get(i.candidate_id) : null;
+      return [row, h("tr", { class: "detail" }, h("td", { colspan: 6 },
+        h("dl", { class: "kv" },
+          i.detail ? [h("dt", { text: "What" }), h("dd", { text: i.detail })] : null,
+          i.evidence ? [h("dt", { text: "Evidence" }), h("dd", null, h("div", { class: "evidence", text: i.evidence }))] : null,
+          h("dt", { text: "Handling" }), h("dd", { text: i.handling || "–" }),
+          h("dt", { text: "File" }), h("dd", { class: "mono", text: i.file || "multiple" })),
+        cand ? h("button", { class: "btn small", style: "margin-top:8px", text: `Open ${cand.display_name}'s profile`, onclick: e => { e.stopPropagation(); openProfile(cand.id); } }) : null))];
+    })));
+  fill(page, 
+    pageHead("Data issues spotted", "Findings from the saved resumes: what it is, the evidence, who or what found it (automated check, LLM review or manual review) and how the pipeline handles it. This page ignores the candidate filters so nothing is hidden."),
+    h("div", { class: "kpis" },
+      kpi("Issues logged", ISSUES.length, `${uniq(ISSUES.map(i => i.candidate_id).filter(Boolean)).length} candidates + dataset-wide`),
+      kpi("High", sevCount("high"), "blocks outreach or parsing"), kpi("Medium", sevCount("medium"), "changes a searchable fact"),
+      kpi("Low", sevCount("low"), "cosmetic, privacy or verify"), kpi("Info", sevCount("info"), "handled quirks")),
+    h("h3", { class: "section-title", text: "What we spotted" }),
+    h("div", { class: "grid" }, findingCards()),
+    h("div", { class: "grid two", style: "margin-top:16px" },
+      chartCard({ title: "Issues by category", sub: "Stacked by severity; click a segment to filter the table",
+        draw: el => hstack(el, rowsBy("category", cats).sort(by(r => -Object.values(r.values).reduce((a, b) => a + b, 0))), keys,
+          { onClick: (r, k) => { state.issueFilter = { severity: new Set([k.key]), category: r.label, candidate: "", detected: "", q: "" }; renderAll(); }, unit: " issues" }),
+        legend: () => SEV.map(sv => h("span", null, sevIcon(sv.key), sv.label)),
+        table: () => simpleTable(["Category", ...SEV.map(sv => sv.label)], rowsBy("category", cats).map(r => [r.label, ...SEV.map(sv => r.values[sv.key])]), [1, 2, 3, 4]) }),
+      chartCard({ title: "Issues by candidate", sub: "Stacked by severity; 'All files' holds dataset-wide findings",
+        draw: el => hstack(el, rowsBy("candidate", people).sort(by(r => -(r.values.high * 100 + r.values.medium * 10 + r.values.low))), keys,
+          { onClick: (r, k) => { state.issueFilter = { severity: new Set([k.key]), category: "", candidate: r.label, detected: "", q: "" }; renderAll(); }, unit: " issues" }),
+        legend: () => SEV.map(sv => h("span", null, sevIcon(sv.key), sv.label)),
+        table: () => simpleTable(["Candidate", ...SEV.map(sv => sv.label)], rowsBy("candidate", people).map(r => [r.label, ...SEV.map(sv => r.values[sv.key])]), [1, 2, 3, 4]) })),
+    h("div", { class: "card", style: "margin-top:16px" },
+      h("div", { class: "card-head" }, h("div", null, h("h2", { text: "Issue log" }), h("p", { class: "sub", text: `${shown.length} of ${ISSUES.length} shown · click a row for evidence and handling` })),
+        h("button", { class: "btn small", text: "Download CSV", onclick: () => download("data_issues.csv", FILES["data_issues.csv"], "text/csv") })),
+      h("div", { class: "issue-filters" },
+        SEV.map(sv => h("button", { class: "btn small", "aria-pressed": String(f.severity.has(sv.key)), onclick: () => { f.severity.has(sv.key) ? f.severity.delete(sv.key) : f.severity.add(sv.key); renderAll(); } }, sevIcon(sv.key), `${sv.label} (${sevCount(sv.key)})`)),
+        select("All categories", f.category, cats, v => { f.category = v; }),
+        select("All candidates", f.candidate, people, v => { f.candidate = v; }),
+        select("Any finder", f.detected, ["Automated check", "LLM review", "Manual review"], v => { f.detected = v; }),
+        q,
+        (f.severity.size || f.category || f.candidate || f.detected || f.q) ? h("button", { class: "linkish", text: "Reset", onclick: () => { state.issueFilter = { severity: new Set(), category: "", candidate: "", detected: "", q: "" }; renderAll(); } }) : null),
+      h("div", { class: "table-wrap" }, table)),
+    h("div", { class: "grid two", style: "margin-top:16px" },
+      h("div", { class: "card" }, h("h2", { text: "Date formats seen" }), h("p", { class: "sub", text: `${META.dataset.date_formats.length} distinct shapes across ${ALL.length} resumes; the LLM normalizes each to YYYY-MM and keeps the original.` }),
+        h("div", { class: "table-wrap", style: "margin-top:10px;max-height:340px" }, simpleTable(["Shape", "Examples"], META.dataset.date_formats.map(d => [d.shape, d.examples.slice(0, 3).join("  ·  ")])))),
+      h("div", { class: "card" }, h("h2", { text: "Document diagnostics" }), h("p", { class: "sub", text: "What the extractor saw in each file, before any LLM call." }),
+        h("div", { class: "table-wrap", style: "margin-top:10px;max-height:340px" }, simpleTable(["File", "Format", "Resume date", "Tables", "Text boxes", "Unmapped glyphs", "Extract ms"],
+          META.documents.map(d => [d.file, d.format.toUpperCase(), `${(d.as_of || "Unknown").slice(0, 7)} (${d.as_of_source})`, d.diagnostics.tables ?? "–", d.diagnostics.textboxes ?? "–", d.diagnostics.unmapped_glyphs ?? "–", d.diagnostics.extract_ms ?? "–"]), [3, 4, 5, 6])))));
+}
+
+// ---------------------------------------------------------------- exports page
+const FIELD_DICTIONARY = [
+  ["candidate_id", "Stable ID: first 10 characters of the file's SHA-256"], ["base_regions / coverage_regions", "Where the candidate sits vs which markets they covered (US, Europe, Asia-Pacific, Latin America, Middle East & Africa)"],
+  ["current_side", "Buy-side, Sell-side, Other or No current role, from the current full-time role"], ["primary_approach", "Fundamental or Systematic / Quant, as classified by the LLM"],
+  ["total_years", "Full-time years: union of dated full-time roles (overlaps counted once) plus stated durations; 'Present' ends at the resume date"],
+  ["investment_years", "Years in buy-side, sell-side research, quant, PE/VC or sales & trading roles"], ["seniority", "Band of total_years: 0-3, 3-6, 6-10, 10+"],
+  ["cfa_status", "Charterholder, Passed Level III/II/I, candidate or none, as stated"], ["issue_count / high_issues", "Data-quality issues for this candidate (see data_issues.csv)"],
+  ["resume_date", "As-of date: file-name date, else document metadata"], ["parsed_by", "Provenance of the structured record (pipeline API call or session extraction)"],
+];
+function renderExports(page) {
+  // Full downloads are prepared by Python; only the filtered CSV is assembled
+  // here, using the current contact-visibility preference for its contact columns.
+  const list = filtered();
+  const files = [
+    { name: "candidates.json", type: "application/json", text: "Nested profile per candidate: roles, education, timeline, checks, provenance. The source of truth for the dashboard.", rows: `${ALL.length} candidates` },
+    { name: "candidates.csv", type: "text/csv", text: "One row per candidate with every filterable field. Opens in Excel (UTF-8 with BOM).", rows: `${ALL.length} rows` },
+    { name: "experiences.csv", type: "text/csv", text: "One row per role with normalized dates, canonical employer, function, sectors and coverage.", rows: `${ALL.reduce((n, c) => n + c.experiences.length, 0)} rows` },
+    { name: "education.csv", type: "text/csv", text: "One row per degree or school-leaving exam, with the level used for filtering.", rows: `${ALL.reduce((n, c) => n + c.education.length, 0)} rows` },
+    { name: "data_issues.csv", type: "text/csv", text: "The issue log from the Data issues page, with evidence and handling.", rows: `${ISSUES.length} rows` },
+  ];
+  fill(page, 
+    pageHead("Exports", "The same data the pipeline saves in the workspace, embedded here so the dashboard works as a single file. Contact details are complete in these files; mask before sharing."),
+    h("div", { class: "grid" }, files.map(fl => h("div", { class: "card" },
+      h("div", { class: "card-head" }, h("div", null, h("h2", { class: "mono", text: fl.name }), h("p", { class: "sub", text: fl.rows })),
+        h("button", { class: "btn primary small", text: "Download", onclick: () => download(fl.name, FILES[fl.name], fl.type) })),
+      h("p", { class: "sub", text: fl.text })))),
+    h("div", { class: "card", style: "margin-top:16px" },
+      h("div", { class: "card-head" }, h("div", null, h("h2", { text: "Current selection" }), h("p", { class: "sub", text: `${plural(list.length, "candidate")} after filters; contact columns follow the "Show contacts" switch.` })),
+        h("button", { class: "btn small", disabled: !list.length, text: "Download filtered CSV", onclick: () => download("filtered_candidates.csv", toCSV(list, CSV_COLUMNS), "text/csv") }))),
+    h("div", { class: "card", style: "margin-top:16px" }, h("h2", { text: "Field dictionary (key fields)" }),
+      h("div", { class: "table-wrap", style: "margin-top:10px" }, simpleTable(["Field", "Meaning"], FIELD_DICTIONARY))));
+}
+
+// ---------------------------------------------------------------- method & scale page
+function renderMethod(page) {
+  const usage = ALL.map(c => c.usage || {}).filter(u => Number.isFinite(u.input_tokens));
+  const measured = usage.filter(u => !u.estimated);
+  const average = key => measured.length ? Math.round(measured.reduce((sum, u) => sum + (u[key] || 0), 0) / measured.length).toLocaleString() : "Not measured";
+  fill(page,
+    pageHead("Method & provenance", "How the saved resumes become searchable profiles, with the source of every result kept visible."),
+    h("div", { class: "card", style: "margin-bottom:16px" },
+      h("h2", { text: "This workspace" }),
+      h("p", { class: "sub", text: META.imported_from || `Last run: ${META.mode || "saved snapshot"}. Model setting: ${META.provider ? META.provider + ":" : ""}${META.model || "not recorded"}.` }),
+      h("ul", { class: "plain" }, (META.parsed_by || []).map(p => h("li", { text: p }))),
+      h("p", { class: "sub", text: "Imported records keep their original parsing provenance. New API calls use the provider and model configured in the project's environment. Upload and parsing controls are in Resume library." })),
+    h("div", { class: "flow" },
+      [["Discover", "PDF and DOCX files are identified by their SHA-256 content hash."],
+       ["Extract", "Word XML is read in order, including tables and text boxes. PDF text and layout diagnostics are preserved."],
+       ["Parse", "One model request per resume. PDF-capable integrations receive the original PDF; other integrations use extracted text. JSON must pass the Pydantic schema before it is saved."],
+       ["Enrich", "Python calculates experience, career gaps, base regions, seniority, and employer aliases. Present ends at the resume date."],
+       ["Review", "Deterministic checks, model-reported inconsistencies and any supplied review notes become evidence-backed issues."],
+       ["Save & serve", "The same saved profiles power the dashboard and exports. Unchanged profiles are reused and earlier successes survive parsing failures."]]
+      .map(([title, detail]) => h("div", { class: "step" }, h("b", { text: title }), h("p", { text: detail })))),
+    h("div", { class: "grid two", style: "margin-top:16px" },
+      h("div", { class: "card" }, h("h2", { text: "Measured model usage" }),
+        simpleTable(["Metric", "Value"], [["Profiles with measured usage", measured.length], ["Average input tokens", average("input_tokens")], ["Average output tokens", average("output_tokens")]]),
+        h("p", { class: "sub", text: "Imported token estimates are not measured API usage. No price or throughput projections are shown without verified billing and benchmark data." })),
+      h("div", { class: "card" }, h("h2", { text: "Interpretation and limits" }),
+        h("ul", { class: "plain" }, [
+          "A current seat means current at the resume's as-of date, not independently verified employment today.",
+          "Unknown or inferred facts, approximate timelines, stale resumes and inconsistent contacts remain visible for review.",
+          "Search uses keywords and explicit facets. Requisition presets are rule-based examples, not hiring recommendations.",
+          "Contacts are masked on screen by default. Full exports and source evidence can contain personal details.",
+          "This is a local workspace. Concurrent sessions in one process are serialized; separate server processes should not share its files.",
+          "Field-level extraction accuracy has not been measured against a labelled reference set."
+        ].map(t => h("li", { text: t }))))));
+}
+
+// ======================================================================== profile drawer
+const drawer = document.getElementById("drawer"), overlay = document.getElementById("overlay");
+let lastFocus = null;
+function openProfile(id) {
+  // The drawer shows provenance and issue evidence alongside derived facts;
+  // remember focus so closing it returns keyboard users to their entry point.
+  const c = BY_ID.get(id);
+  if (!c) return;
+  lastFocus = document.activeElement;
+  const terms = searchTerms(state.q);
+  const issues = ISSUES.filter(i => i.candidate_id === id);
+  const fact = (k, v) => v === null || v === undefined || v === "" || (Array.isArray(v) && !v.length) ? null : [h("dt", { text: k }), h("dd", { text: Array.isArray(v) ? v.join(", ") : v })];
+  const contactRow = (label, value, status) => value ? [h("dt", { text: label }), h("dd", null, value, status && status !== "valid" ? h("span", { class: "tag", style: "margin-left:6px", text: status }) : null)] : [h("dt", { text: label }), h("dd", { class: "miss", text: "not on resume" })];
+  const timelineBox = h("div", { class: "chart" });
+  fill(drawer, 
+    h("div", { class: "drawer-head" },
+      h("div", { style: "flex:1;min-width:0" },
+        h("h2", { id: "drawer-title", text: c.display_name + (c.preferred_name ? ` ("${c.preferred_name}")` : "") }),
+        h("div", { class: "sub", text: c.current_employer ? `${c.current_title} · ${c.current_employer}` : `No current role · last ${c.latest_title} at ${c.latest_employer}` }),
+        h("div", { class: "facts", style: "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" },
+          h("span", { class: "tag strong", text: `${fmtYears(c.total_years)} yrs full-time` }), h("span", { class: "tag", text: c.seniority }),
+          h("span", { class: "tag", text: c.primary_approach_label }), h("span", { class: "tag", text: c.current_side }),
+          c.ex_millennium ? h("span", { class: "tag strong", text: "Former Millennium" }) : null)),
+      h("button", { class: "star", "aria-pressed": String(state.shortlist.has(c.id)), "aria-label": "Shortlist", text: state.shortlist.has(c.id) ? "★" : "☆", onclick: () => { toggleShortlist(c.id); openProfile(c.id); } }),
+      h("button", { class: "btn small", text: "Close", onclick: closeProfile })),
+    h("div", { class: "drawer-body" },
+      h("div", { class: "card" }, h("p", { style: "margin:0" }, highlight(c.summary, terms))),
+      h("div", { class: "grid two" },
+        h("div", { class: "card" }, h("h2", { text: "Profile" }), h("dl", { class: "kv", style: "margin-top:8px" },
+          fact("Based in", [c.base_city, ...c.base_countries].filter(Boolean).join(", ") + (c.location_inferred ? " (inferred)" : "")),
+          fact("Covers", c.coverage_regions), fact("Sectors", c.sectors), fact("Asset classes", c.asset_classes),
+          fact("Investing", `${fmtYears(c.investment_years)} yrs (buy-side ${fmtYears(c.buy_side_years)}, sell-side ${fmtYears(c.sell_side_years)})`),
+          c.stated_years !== null ? fact("Stated", `${c.stated_years} yrs on the resume`) : null,
+          fact("CFA", c.cfa_label), fact("Highest degree", c.highest_degree_detail), fact("Languages", c.language_detail.map(l => l.proficiency === "unspecified" ? l.language : `${l.language} (${l.proficiency})`)),
+          fact("Programming", c.programming_languages), fact("Data tools", c.data_tools), fact("Other skills", c.other_skills))),
+        h("div", { class: "card" }, h("h2", { text: "Contact and source" }), h("dl", { class: "kv", style: "margin-top:8px" },
+          contactRow("Email", shownEmail(c), c.email_status), contactRow("Phone", shownPhone(c), c.phone_check.status),
+          fact("Agency", c.agency), fact("File", c.source_file), fact("Resume date", `${monthName(c.as_of.slice(0, 7))} (${c.as_of_source}), ${c.resume_age_months} months old`),
+          fact("Parsed by", c.parsed_by)),
+          !state.showContacts && (c.email || c.phone) ? h("p", { class: "sub", text: "Contacts are masked; use \"Show contacts\" in the top bar." }) : null)),
+      h("div", { class: "card" }, h("h2", { text: "Career timeline" }), timelineBox,
+        h("div", { class: "legend" }, uniq(c.timeline.map(t => (FN_GROUP_OF[t.function] || FN_GROUPS[6]).key)).map(k => { const g = FN_GROUPS.find(x => x.key === k); return legendItem(g.color, g.label); }))),
+      h("div", { class: "card" }, h("h2", { text: "Experience" }),
+        c.experiences.map(r => h("div", { class: "role-item", style: `border-left-color:${(FN_GROUP_OF[r.role_function] || FN_GROUPS[6]).color}` },
+          h("div", { class: "t" }, highlight(`${r.title || "Role"} · ${r.employer_canonical}`, terms)),
+          h("div", { class: "m", text: [r.dates_raw, r.months ? `${r.months} months` : null, r.location, r.role_function_label, r.employment_type !== "full_time" ? r.employment_type.replace("_", " ") : null, r.employer !== r.employer_canonical ? `written "${r.employer}"` : null].filter(Boolean).join(" · ") }),
+          r.highlights.length ? h("ul", null, r.highlights.map(x => h("li", null, highlight(x, terms)))) : null))),
+      h("div", { class: "card" }, h("h2", { text: "Education" }),
+        h("div", { class: "table-wrap", style: "margin-top:8px" }, simpleTable(["Institution", "Degree", "Years", "Grade"],
+          c.education.map(e => [e.institution, e.degree || e.degree_level, [e.start_year, e.end_year].filter(Boolean).join("–"), e.grade || ""]))),
+        c.activities.length ? h("div", { style: "margin-top:10px" }, h("b", { text: "Activities" }), h("ul", { class: "plain" }, c.activities.map(a => h("li", { text: a })))) : null),
+      h("div", { class: "card" }, h("h2", { text: `Data issues (${issues.length})` }),
+        issues.length ? h("div", { class: "table-wrap", style: "margin-top:8px" }, h("table", null, h("tbody", null, issues.map(i => h("tr", null,
+          h("td", null, sevBadge(i.severity)), h("td", null, h("div", { text: i.title }), i.evidence ? h("div", { class: "evidence", text: i.evidence }) : null, h("div", { class: "sub", text: i.handling })))))))
+          : h("p", { class: "sub", text: "No issues found." })),
+      h("div", { class: "card" }, h("details", null, h("summary", { text: "Extracted source text" }),
+        h("p", { class: "sub", text: "What the extractor produced; the LLM received this text (Word) or the PDF itself." }),
+        h("div", { class: "source-text" }, highlight(c.search_text, terms))))));
+  overlay.classList.add("show"); drawer.classList.add("show");
+  drawer.focus();
+  requestAnimationFrame(() => gantt(timelineBox, [c]));
+}
+function closeProfile() {
+  drawer.classList.remove("show"); overlay.classList.remove("show"); hideTip();
+  if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+}
+overlay.addEventListener("click", closeProfile);
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && drawer.classList.contains("show")) closeProfile();
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT" && !drawer.classList.contains("show")) { e.preventDefault(); state._focusSearch = true; navigate("search"); }
+});
+
+// ======================================================================== shell
+const PAGES = [
+  { id: "overview", label: "Overview", render: renderOverview },
+  { id: "search", label: "Search", render: renderSearch },
+  { id: "insights", label: "Insights", render: renderInsights },
+  { id: "issues", label: "Data issues", render: renderIssues, count: () => ISSUES.filter(i => i.severity === "high" || i.severity === "medium").length },
+  { id: "exports", label: "Exports", render: renderExports },
+  { id: "method", label: "Method & scale", render: renderMethod },
+];
+function renderTabs() {
+  fill(document.getElementById("tabs"), ...PAGES.map(p => h("button", { class: "tab", role: "tab", id: "tab-" + p.id, "aria-selected": String(state.page === p.id), "aria-controls": "page-" + p.id,
+    onclick: () => navigate(p.id) }, p.label, p.count ? h("span", { class: "count", title: "High and medium issues", text: p.count() }) : null)));
+}
+function renderScope() {
+  const scope = document.getElementById("scope");
+  const n = filtered().length;
+  const chips = [];
+  if (state.req) chips.push(h("span", { class: "chip" }, `Requisition: ${REQ_BY_ID[state.req].title}`, h("button", { "aria-label": "Remove requisition", text: "×", onclick: () => { clearFilters(); renderAll(); } })));
+  if (state.q) chips.push(h("span", { class: "chip" }, `"${state.q}"`, h("button", { "aria-label": "Remove keyword", text: "×", onclick: () => { state.q = ""; renderAll(); } })));
+  if (state.yearsMin !== null || state.yearsMax !== null) chips.push(h("span", { class: "chip" }, `Years ${state.yearsMin ?? 0}–${state.yearsMax ?? "any"}`, h("button", { "aria-label": "Remove years filter", text: "×", onclick: () => { state.yearsMin = state.yearsMax = null; renderAll(); } })));
+  FACETS.forEach(f => state.sel[f.key].forEach(v => chips.push(h("span", { class: "chip" }, `${f.label}: ${v}`,
+    h("button", { "aria-label": `Remove ${v}`, text: "×", onclick: () => { state.sel[f.key].delete(v); state.req = state.req && reqStillValid() ? state.req : null; renderAll(); } })))));
+  fill(scope, 
+    h("span", { class: "summary" }, "Showing ", h("b", { text: n }), ` of ${ALL.length} candidates`, state.page === "issues" ? " (issues page shows everything)" : ""),
+    ...chips,
+    chips.length ? h("button", { class: "linkish", text: "Clear all", onclick: () => { clearFilters(); renderAll(); } }) :
+      (state.page !== "search" ? h("button", { class: "linkish", text: "Add filters", onclick: () => navigate("search") }) : null));
+}
+function renderAll(keepFocus) {
+  // Rebuild only the active page from current state; discard its stale chart
+  // callbacks and preserve keyword focus during live-search redraws.
+  charts.length = 0;
+  renderTabs(); renderScope();
+  PAGES.forEach(p => document.getElementById("page-" + p.id).classList.toggle("active", p.id === state.page));
+  const page = document.getElementById("page-" + state.page);
+  const active = document.activeElement;
+  const keyword = keepFocus && active && active.type === "search";
+  PAGES.find(p => p.id === state.page).render(page);
+  if (keyword) { const el = page.querySelector('input[type="search"]'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+}
+function navigate(id) {
+  state.page = id;
+  // about:srcdoc cannot update history in an embedded Streamlit frame.
+  try { if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id); } catch (e) { /* keep in-memory navigation */ }
+  window.scrollTo({ top: 0 });
+  renderAll();
+}
+window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (PAGES.some(p => p.id === id) && id !== state.page) { state.page = id; renderAll(); } });
+
+// theme: auto -> light -> dark
+const themeBtn = document.getElementById("theme-toggle");
+function applyTheme(mode) {
+  if (mode === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", mode);
+  themeBtn.textContent = { auto: "Theme: auto", light: "Theme: light", dark: "Theme: dark" }[mode];
+  store("theme", mode);
+  rerenderCharts();
+}
+let themeMode = load("theme", "light");
+themeBtn.addEventListener("click", () => { themeMode = { auto: "light", light: "dark", dark: "auto" }[themeMode]; applyTheme(themeMode); });
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerenderCharts);
+const contactsBtn = document.getElementById("contacts-toggle");
+contactsBtn.addEventListener("click", () => {
+  state.showContacts = !state.showContacts;
+  contactsBtn.setAttribute("aria-pressed", String(state.showContacts));
+  contactsBtn.textContent = state.showContacts ? "Hide contacts" : "Show contacts";
+  renderAll();
+  const open = drawer.classList.contains("show") && drawer.querySelector("#drawer-title");
+  if (open) { const c = ALL.find(x => open.textContent.startsWith(x.display_name)); if (c) openProfile(c.id); }
+});
+
+document.getElementById("brand-sub").textContent = `${ALL.length} resumes · generated ${META.generated_at.slice(0, 10)}`;
+const initial = location.hash.slice(1);
+if (PAGES.some(p => p.id === initial)) state.page = initial;
+applyTheme(themeMode);
+renderAll();
+})();
+</script>
+</body>
+</html>

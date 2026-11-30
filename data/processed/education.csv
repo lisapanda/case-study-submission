@@ -1,0 +1,28 @@
+﻿candidate_id,candidate,institution,degree,degree_level,field,location,start_year,end_year,grade
+1a64385724,"Aisha Mercer, CFA",Boston University,MS,master,Health Economics,,,2018,
+1a64385724,"Aisha Mercer, CFA",University of Vermont,BS,bachelor,Biology,,,2016,
+e89dc25ec7,Chen Li,University of Hong Kong,Master of Science in Financial Technology,master,Financial Technology,Hong Kong,2021,2023,
+e89dc25ec7,Chen Li,University of Hong Kong,Bachelor of Business Administration (Finance),bachelor,Finance,Hong Kong,2017,2021,
+3c85961c48,Marcus Chen-Rodriguez,Harvard University,"Bachelor of Arts in Economics, Secondary in Molecular Biology",bachelor,Economics (secondary in Molecular Biology),"Cambridge, MA",,2013,Magna Cum Laude
+3c85961c48,Marcus Chen-Rodriguez,Stanford University,"Summer Program: Healthcare Innovation, Biotechnology Commercialization",other,Healthcare innovation,,,,
+be94ffebe2,Marina Silva Costa,MIT Sloan School of Management,Master of business administration (MBA),mba,,"Cambridge, MA, United States",2019,2021,
+be94ffebe2,Marina Silva Costa,Fundacao Getulio Vargas,BS in Economics,bachelor,Economics,"Sao Paulo, Brazil",2013,2016,
+3263f3e4fe,"Michael Rodriguez, CFA","University of Michigan, Ross School of Business",Bachelor of Science in Business,bachelor,Finance,"Ann Arbor, MI",,2017,GPA: 3.5/4.0
+05c2a9b47e,Omar El-Hassan,INSA Lyon,Diplôme d'Ingénieur,master,Financial Engineering,France,2019,2022,
+05c2a9b47e,Omar El-Hassan,Université Lyon,Master's degree,master,Quantitative Finance,France,2021,2022,
+05c2a9b47e,Omar El-Hassan,École Royale Navale,Preparatory Classes,other,Mathematics and Physics,"Casablanca, Morocco",2017,2019,
+187e832c15,Priya Nakamura,Mumbai Institute of Management Studies (MIMS),MBA– Finance,mba,Finance,,2011,2013,
+187e832c15,Priya Nakamura,University of Pune,MCOM,master,Commerce,,,2013,
+187e832c15,Priya Nakamura,Thakur College of Commerce,B.M.S,bachelor,Management Studies,,,2007,
+187e832c15,Priya Nakamura,Jai Hind College,HSC,secondary,,,,2004,
+187e832c15,Priya Nakamura,Modern High School and Junior College,SSC,secondary,,,,2002,
+60494a7687,Ryan Patel,"Columbia Business School, Columbia University",Bachelor of Science in Business,bachelor,Finance and International Business (minor in Statistics),"New York, NY",2013,2017,GPA: 3.61/4.00
+1983984582,"Vikram Shah, CFA",Northwestern University - Kellogg School of Management,Bachelor of Science in Business Administration,bachelor,Business Administration,"Evanston, IL",,2014,Cumulative GPA: 3.44/4.00
+595961ed43,"Viktor Sharat, MBA",Mumbai Institute of Management Studies and Research,PGDM,postgraduate_diploma,,,,2015,2.5/4
+595961ed43,"Viktor Sharat, MBA",Padmashree Dr.D.Y.Patil Institute of Biotechnology and Bioinformatics,M.Tech(Integrated),master,Biotechnology and Bioinformatics,Navi Mumbai,,2010,68%
+595961ed43,"Viktor Sharat, MBA",Bharti Vidyapeeth junior college,HSC,secondary,,Navi Mumbai,,2006,72%
+595961ed43,"Viktor Sharat, MBA",Don Bosco High School,SSC,secondary,,Navi Mumbai,,2004,73%
+5000799ace,Dr. Zara Al-Rashid,"Indian School of Business Management (ISBM), Pune",PGDM (Finance),postgraduate_diploma,Finance,Pune,,2012,7.2/10 (Finance)
+5000799ace,Dr. Zara Al-Rashid,K.J. Somaiya Medical College,M.B.B.S,medical,Medicine,Mumbai,,2010,63.87%
+5000799ace,Dr. Zara Al-Rashid,Mithibai College,XII Std.(PCMB),secondary,"Physics, Chemistry, Mathematics, Biology",Mumbai,,2004,89.00% (Top 0.2% Maharashtra state board)
+5000799ace,Dr. Zara Al-Rashid,St. Xavier's High School,X Std.,secondary,,Mumbai,,2002,90.43% (Top 5% Maharashtra state board)
